@@ -389,6 +389,11 @@ export async function buildCargoImportPlan(options: CargoImportOptions = {}): Pr
       position: null as number | null,
       sourcePageUrl: data.oldUrl,
     })) : [])
+    const homepageImages = gallery.slice(0, 4).map((placement: JsonObject) => ({
+      image: placement.image,
+    }))
+    const showOnHomepage = Boolean(coverRow) && homepageImages.length === 4
+
     return {
       entityKey: entityKey('project', data.slug),
       title: data.title ?? '',
@@ -397,7 +402,9 @@ export async function buildCargoImportPlan(options: CargoImportOptions = {}): Pr
       client: data.client ?? '',
       year: data.year ?? null,
       categories: (Array.isArray(data.categories) ? data.categories : []).map((name: string) => entityKey('category', String(name).toLowerCase())),
-      showOnHomepage: false,
+      showOnHomepage,
+      homepageOrder: showOnHomepage ? page?.order ?? null : null,
+      homepageImages: showOnHomepage ? homepageImages : [],
       shortDescription: data.description ?? '',
       coverImage: coverRow ? entityKey('media', String(coverRow.sha256).toLowerCase()) : null,
       gallery,
@@ -631,12 +638,16 @@ export async function applyCargoImport(plan: CargoImportPlan): Promise<JsonObjec
       year: project.year,
       categories: project.categories.map((key: string) => ids.get(key)).filter((id: unknown) => id != null),
       showOnHomepage: project.showOnHomepage,
+      homepageOrder: project.homepageOrder,
       shortDescription: project.shortDescription,
       coverImage: project.coverImage ? ids.get(project.coverImage) : null,
       gallery: project.gallery.map((placement: JsonObject) => ({
         image: ids.get(placement.image),
         altOverride: placement.altOverride,
         captionOverride: placement.captionOverride,
+      })),
+      homepageImages: project.homepageImages.map((placement: JsonObject) => ({
+        image: ids.get(placement.image),
       })),
       credits: project.credits,
       videos: project.videos.map((video: JsonObject) => ({

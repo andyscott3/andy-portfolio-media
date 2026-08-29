@@ -70,6 +70,21 @@ describe('Cargo importer planning', () => {
     expect(new Set(records.map((record) => record.entityKey)).size).toBe(records.length)
     expect(plan.projects.every((project) => project.status === 'published')).toBe(true)
     expect(new Set(plan.projects.map((project) => project.slug)).size).toBe(plan.projects.length)
+    const homepageProjects = plan.projects.filter((project) => project.showOnHomepage)
+    expect(homepageProjects).toHaveLength(39)
+    expect(
+      homepageProjects.every(
+        (project) =>
+          project.coverImage &&
+          Number.isFinite(project.homepageOrder) &&
+          project.homepageImages.length === 4 &&
+          project.homepageImages.every((placement: { image: string }) =>
+            project.gallery.some((galleryPlacement: { image: string }) =>
+              galleryPlacement.image === placement.image,
+            ),
+          ),
+      ),
+    ).toBe(true)
     expect(plan.media.every((media) => SHA256.test(String(media.sha256)))).toBe(true)
     expect(plan.media.every((media) => String(media.filename).startsWith(`cargo-${media.sha256}.`))).toBe(true)
 
