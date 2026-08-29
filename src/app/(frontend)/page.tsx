@@ -1,59 +1,147 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
-import { getPayload } from 'payload'
-import React from 'react'
-import { fileURLToPath } from 'url'
+import HomeGallery from '@/components/home-gallery'
+import { CardLayoutPreviewProvider } from '@/components/card-layout-preview'
+import { getMediaDimensions, getMediaUrl } from '@/lib/media'
+import { getPayloadClient } from '@/lib/payload'
+import { getProjectPrimaryMedia, getProjectScrubFrames } from '@/lib/project-media'
+import { mediaFocal } from '@/lib/index-focal'
+import { resolveDriftPresentation } from '@/lib/drift-layout'
+import { resolvePublicCardLayout } from '@/lib/public-card-layout'
+import {
+  amplifyForDevelopmentLanes,
+  applyDevelopmentPreviewCovers,
+  developmentRenderId,
+} from '@/lib/development-preview'
 
-import config from '@/payload.config'
-import './styles.css'
+export const dynamic = 'force-dynamic'
 
-export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
+// Payload's default find limit is 10. Keep this explicit and in line with
+// the public Projects index so additional eligible homepage projects are not
+// silently dropped before the saved layout is resolved.
+const HOMEPAGE_PROJECT_QUERY_LIMIT = 100
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+function automaticDriftWidth(index: number) {
+  return [37.8861, 40.905, 31.6397][index % 3]
+}
+
+type HomePageProps = {
+  searchParams?: Promise<{ visualPreview?: string | string[] }>
+}
+
+export default async function HomePage({ searchParams }: HomePageProps = {}) {
+  const params = await (searchParams ?? Promise.resolve<{ visualPreview?: string | string[] }>({}))
+  const previewMode = params.visualPreview === '1'
+  if (previewMode) {
+    return (
+      <CardLayoutPreviewProvider>
+        <HomeGallery
+          columns={4}
+          initialMode="drift"
+          maxWidth={100}
+          orderItemHeight={220}
+          previewMode
+          projects={[]}
+        />
+      </CardLayoutPreviewProvider>
+    )
+  }
+
+  const payload = await getPayloadClient()
+
+  const [settingsResult, projectsResult, layoutResult] = await Promise.all([
+    payload.findGlobal({
+      slug: 'site-settings',
+      depth: 1,
+    }),
+    payload.find({
+      collection: 'projects',
+      depth: 1,
+      limit: HOMEPAGE_PROJECT_QUERY_LIMIT,
+      sort: 'homepageOrder',
+      where: {
+        status: { equals: 'published' },
+        showOnHomepage: { equals: true },
+      },
+    }),
+    payload.findGlobal({
+      slug: 'homepage-layout',
+      depth: 0,
+    }),
+  ])
+
+  const resolvedProjects = resolvePublicCardLayout(
+    projectsResult.docs,
+    layoutResult.placements,
+  )
+  const sourceProjects = resolvedProjects.projects.map((project, index) => {
+    const image = getProjectPrimaryMedia(project)
+    const dimensions = getMediaDimensions(image)
+    const scrubImages = getProjectScrubFrames(project)
+      .map((media) => ({
+        url: getMediaUrl(media),
+        focalPoint: mediaFocal(media),
+        doNotCrop: media?.doNotCrop === true,
+        width: Math.max(1, Number(media?.width ?? 4)),
+        height: Math.max(1, Number(media?.height ?? 3)),
+      }))
+      .filter(
+        (frame): frame is {
+          url: string
+          focalPoint: { x: number; y: number }
+          doNotCrop: boolean
+          width: number
+          height: number
+        } => Boolean(frame.url),
+      )
+    const drift = resolveDriftPresentation({
+      ...project.homepagePresentation,
+      driftWidth: project.homepagePresentation?.driftWidth ?? automaticDriftWidth(index),
+    })
+    return {
+      id: project.id,
+      renderId: developmentRenderId('home-project', project.id, index),
+      slug: project.slug,
+      title: project.title,
+      coverUrl: getMediaUrl(image),
+      images: scrubImages,
+      coverAlt: image?.alt ?? project.title,
+      focalPoint: mediaFocal(image),
+      doNotCrop: image?.doNotCrop === true,
+      width: dimensions.width,
+      height: dimensions.height,
+      driftWidth: drift.width,
+      driftOffset: drift.offset,
+      driftHorizontalOffset: drift.horizontalOffset,
+      placementId: project.placementId,
+      projectId: project.projectId,
+      pairSlot: project.pairSlot,
+      scale: project.scale,
+    }
+  })
+  const projects = applyDevelopmentPreviewCovers(
+    amplifyForDevelopmentLanes(sourceProjects, 13, (project, renderIndex) => ({
+      ...project,
+      renderId: developmentRenderId('home-project', project.id, renderIndex),
+    })),
+  )
+
+  const initialMode =
+    settingsResult.homepage?.defaultLayoutMode === 'columns' ||
+    settingsResult.homepage?.defaultLayoutMode === 'order'
+      ? settingsResult.homepage.defaultLayoutMode
+      : 'drift'
+  const intro = settingsResult.homepage?.intro?.trim()
 
   return (
-    <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
-        </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
-    </div>
+    <CardLayoutPreviewProvider>
+      {intro ? <p className="homepage-intro">{intro}</p> : null}
+      <HomeGallery
+        columns={settingsResult.homepage?.columns ?? 4}
+        initialMode={initialMode}
+        maxWidth={settingsResult.homepage?.maxWidth ?? 100}
+        orderItemHeight={settingsResult.homepage?.orderItemHeight ?? 220}
+        projects={projects}
+        savedLayout={resolvedProjects.hasSavedLayout}
+      />
+    </CardLayoutPreviewProvider>
   )
 }

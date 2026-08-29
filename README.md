@@ -20,6 +20,15 @@ After you click the `Deploy` button above, you'll want to have standalone copy o
 
 ### Local Development
 
+Use `pnpm dev` for the normal local server. For a production-mode Next.js
+compile without a Cloudflare API token, use `pnpm run build:local`; it opts
+the build into Wrangler's local D1/R2 bindings. The deployment path remains
+`pnpm run deploy`, which intentionally uses the configured production
+bindings and still requires Cloudflare authentication.
+
+This project uses Next.js 16 and requires Node.js 20.9 or newer. The package
+manager can be pnpm 9, 10, or 11.
+
 ## How it works
 
 Out of the box, using [`Wrangler`](https://developers.cloudflare.com/workers/wrangler/) will automatically create local bindings for you to connect to the remote services and it can even create a local mock of the services you're using with Cloudflare.
@@ -76,9 +85,29 @@ Then run the following command:
 pnpm run deploy
 ```
 
-This will spin up Wrangler in `production` mode, run any created migrations, build the app and then deploy the bundle up to Cloudflare.
+`pnpm run deploy` defaults to the `production` Wrangler environment. Set
+`CLOUDFLARE_ENV` to use a named environment, for example
+`CLOUDFLARE_ENV=staging pnpm run deploy` (PowerShell:
+`$env:CLOUDFLARE_ENV='staging'; pnpm run deploy`). The cross-platform deploy
+runner first builds the exact production OpenNext bundle with automatic schema
+pushes disabled, then runs lint and integration tests against local bindings.
+Only after those checks pass does it apply remote D1 migrations and publish the
+verified bundle. A failed build or test therefore leaves remote D1 untouched.
 
-That's it! You can if you wish move these steps into your CI pipeline as well.
+Useful variants:
+
+- `pnpm run build:cloudflare` — build the Worker bundle with local bindings.
+- `pnpm run deploy:database` — run the same build/test gate, then migrate the
+  selected remote D1 database.
+- `pnpm run deploy:app` — build and deploy the selected Worker without a D1
+  mutation.
+- `pnpm run preview` — build and preview locally with Wrangler bindings.
+
+Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin used by
+`/robots.txt` and `/sitemap.xml`. The default is `https://andyjscott.com`.
+
+The same checks run from `.github/workflows/ci.yml` for pull requests and
+pushes to `main`.
 
 ## Enabling logs
 

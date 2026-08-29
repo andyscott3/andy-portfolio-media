@@ -1,0 +1,114 @@
+{
+  "body": {
+    "rect": {
+      "x": 8,
+      "y": 21.4375,
+      "width": 1424,
+      "height": 3066.40625
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+  },
+  "header": {
+    "rect": {
+      "x": 18,
+      "y": 18,
+      "width": 1404,
+      "height": 44.796875
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "27.2px",
+    "fontWeight": "400",
+    "lineHeight": "27.2px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "logo": {
+    "rect": {
+      "x": 628.40625,
+      "y": 27.59375,
+      "width": 183.1875,
+      "height": 35.203125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "35.2px",
+    "fontWeight": "400",
+    "lineHeight": "35.2px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "nav": {
+    "rect": {
+      "x": 37.1875,
+      "y": 27.59375,
+      "width": 303.796875,
+      "height": 27.203125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "27.2px",
+    "fontWeight": "400",
+    "lineHeight": "27.2px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "control": {
+    "rect": {
+      "x": 1316.546875,
+      "y": 27.59375,
+      "width": 86.265625,
+      "height": 27.203125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "27.2px",
+    "fontWeight": "400",
+    "lineHeight": "27.2px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "layoutControl": null,
+  "toggle": null,
+  "backgrounds": [
+    "0",
+    "0"
+  ],
+  "cards": [],
+  "galleryImages": [
+    {
+      "x": 8,
+      "y": 127.875,
+      "width": 712,
+      "height": 890
+    },
+    {
+      "x": 752,
+      "y": 127.875,
+      "width": 626.546875,
+      "height": 890
+    },
+    {
+      "x": 178.875,
+      "y": 1073.875,
+      "width": 783.1875,
+      "height": 979.5
+    },
+    {
+      "x": 8,
+      "y": 2109.375,
+      "width": 712,
+      "height": 890.46875
+    }
+  ],
+  "galleryTitle": null,
+  "gradient": null,
+  "grid8": null,
+  "grid4": null
+}

@@ -34,7 +34,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    command:
+      'node node_modules/tsx/dist/cli.mjs tests/helpers/e2e-fixtures.ts setup e2e && pnpm dev',
     reuseExistingServer: true,
     url: 'http://localhost:3000',
   },

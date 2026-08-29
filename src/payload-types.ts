@@ -67,8 +67,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    projects: Project;
+    pages: Page;
+    categories: Category;
     media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,8 +79,11 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +93,16 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'homepage-layout': HomepageLayout;
+    'projects-index-layout': ProjectsIndexLayout;
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'homepage-layout': HomepageLayoutSelect<false> | HomepageLayoutSelect<true>;
+    'projects-index-layout': ProjectsIndexLayoutSelect<false> | ProjectsIndexLayoutSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -119,6 +133,471 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  /**
+   * URL-safe identifier used by the project link, for example major-league-soccer-2023.
+   */
+  slug: string;
+  /**
+   * Only published projects are visible to the public site.
+   */
+  status?: ('draft' | 'published') | null;
+  client?: string | null;
+  year?: number | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Include this project on the homepage gallery.
+   */
+  showOnHomepage?: boolean | null;
+  /**
+   * Lower positions appear first on the homepage.
+   */
+  homepageOrder?: number | null;
+  /**
+   * Optional tuning for this project’s homepage placement. Leave blank for automatic sizing.
+   */
+  homepagePresentation?: {
+    /**
+     * Desktop card width as a percentage of the Drift row. Leave blank for automatic sizing.
+     */
+    driftWidth?: number | null;
+    /**
+     * Optional vertical offset in pixels for Drift mode.
+     */
+    driftOffset?: number | null;
+    /**
+     * Optional horizontal offset in percentage points for Drift mode.
+     */
+    driftHorizontalOffset?: number | null;
+    /**
+     * Versioned values written by the visual homepage Design editor. Legacy Drift fields remain supported.
+     */
+    driftOverrides?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  /**
+   * One or two sentences shown with the project.
+   */
+  shortDescription?: string | null;
+  /**
+   * Optional YouTube and Vimeo embeds captured from the legacy portfolio.
+   */
+  videos?:
+    | {
+        provider: 'youtube' | 'vimeo';
+        embedUrl: string;
+        videoId?: string | null;
+        title?: string | null;
+        posterImage?: (number | null) | Media;
+        autoplay?: boolean | null;
+        loop?: boolean | null;
+        mute?: boolean | null;
+        aspectRatio?: string | null;
+        captionOrCredit?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The single image used for the idle thumbnail, project/category cards, and SEO fallback previews. Reuse an image already in this project gallery.
+   */
+  coverImage?: (number | null) | Media;
+  /**
+   * Optional phone-optimized cover. Reuse an existing Media item when possible.
+   */
+  mobileCoverImage?: (number | null) | Media;
+  galleryPresentation?: {
+    defaultMode?: ('drift' | 'columns' | 'order') | null;
+    /**
+     * Number of columns used by Columns mode.
+     */
+    columns?: number | null;
+    orderColumns?: number | null;
+    /**
+     * Equal horizontal and vertical space between gallery images in pixels.
+     */
+    gap?: number | null;
+    /**
+     * Maximum gallery width as a percentage of the project page.
+     */
+    maxWidth?: number | null;
+  };
+  /**
+   * Managed by the visual sequence editor at /admin/visual/projects/:id.
+   */
+  gallery?:
+    | {
+        /**
+         * The Media image shown at this position in the gallery.
+         */
+        image: number | Media;
+        /**
+         * Written by the visual sequence editor. A right slot immediately after a left slot renders as a two-up row.
+         */
+        pairSlot?: ('left' | 'right') | null;
+        /**
+         * Relative size within its row zone. 1 fills the zone. Written by the visual sequence editor.
+         */
+        scale?: number | null;
+        /**
+         * Optional. Overrides the Media image alt text for this placement.
+         */
+        altOverride?: string | null;
+        /**
+         * Optional. Overrides the Media image caption for this placement.
+         */
+        captionOverride?: string | null;
+        presentation?: {
+          layoutSize?: ('full' | 'wide' | 'large' | 'medium' | 'small') | null;
+          /**
+           * Shift the image left or right from its saved position.
+           */
+          horizontalPosition?: number | null;
+          /**
+           * Shift the image up or down from its saved position.
+           */
+          verticalOffset?: number | null;
+          orderMode?: ('natural' | 'uniform') | null;
+          driftMode?: ('saved' | 'center' | 'cover') | null;
+          mobile?: {
+            mode?: ('show' | 'hide' | 'replacement') | null;
+            /**
+             * Optional phone-specific image. Reuse an existing Media item when possible.
+             */
+            image?: (number | null) | Media;
+          };
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional image sequence used while hovering project and category thumbnails. The primary thumbnail remains the idle frame.
+   */
+  scrubImages?:
+    | {
+        /**
+         * Choose an existing image from this project gallery. Do not upload a duplicate.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Exactly four references to images already in the project gallery for the homepage hover animation.
+   */
+  homepageImages?:
+    | {
+        /**
+         * Choose from the Media items already used in the project gallery.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  relatedProjects?: (number | Project)[] | null;
+  credits?:
+    | {
+        /**
+         * For example Photographer, Producer, or Retoucher.
+         */
+        role?: string | null;
+        name?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional search engine and social sharing metadata.
+   */
+  seo?: {
+    /**
+     * Leave empty to use the document title.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Used when the page is shared on social platforms.
+     */
+    socialImage?: (number | null) | Media;
+  };
+  migrationMetadata?: {
+    source?: string | null;
+    version?: string | null;
+    snapshot?: string | null;
+    entityKey?: string | null;
+    inputDigest?: string | null;
+    legacyUrl?: string | null;
+    legacyPath?: string | null;
+    sha256?: string | null;
+    provenance?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * URL-safe identifier used by category links, for example portrait.
+   */
+  slug: string;
+  /**
+   * Optional copy shown above the category projects.
+   */
+  description?: string | null;
+  /**
+   * Optional page background image.
+   */
+  backgroundImage?: (number | null) | Media;
+  /**
+   * Blur applied to the background image.
+   */
+  backgroundBlur?: number | null;
+  /**
+   * Saved visual sequence for this category page. Written by the visual sequence editor.
+   */
+  layout?:
+    | {
+        project: number | Project;
+        pairSlot?: ('left' | 'right') | null;
+        scale?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional search engine and social sharing metadata.
+   */
+  seo?: {
+    /**
+     * Leave empty to use the document title.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Used when the page is shared on social platforms.
+     */
+    socialImage?: (number | null) | Media;
+  };
+  migrationMetadata?: {
+    source?: string | null;
+    version?: string | null;
+    snapshot?: string | null;
+    entityKey?: string | null;
+    inputDigest?: string | null;
+    legacyUrl?: string | null;
+    legacyPath?: string | null;
+    sha256?: string | null;
+    provenance?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Media library default used by screen readers and search engines everywhere this image appears. A project can override it for one placement.
+   */
+  alt: string;
+  /**
+   * Media library default caption used everywhere this image appears. A project can override it for one placement.
+   */
+  caption?: string | null;
+  /**
+   * Default crop focus for this image. Changes affect every framed use of the image unless a future placement-specific crop is added.
+   */
+  focalPoint: {
+    /**
+     * Horizontal focus: 0 is left, 1 is right.
+     */
+    x: number;
+    /**
+     * Vertical focus: 0 is top, 1 is bottom.
+     */
+    y: number;
+  };
+  /**
+   * Media library default: preserve the complete image instead of cropping it to a frame everywhere it is used.
+   */
+  doNotCrop?: boolean | null;
+  /**
+   * Optional media library default for phone layouts. This affects every use of the image; use the visual editor for a project-specific phone image.
+   */
+  mobileReplacement?: (number | null) | Media;
+  /**
+   * Media library default copyright, photographer, or source credit shown wherever this image is used.
+   */
+  credit?: string | null;
+  migrationMetadata?: {
+    source?: string | null;
+    version?: string | null;
+    snapshot?: string | null;
+    entityKey?: string | null;
+    inputDigest?: string | null;
+    legacyUrl?: string | null;
+    legacyPath?: string | null;
+    sha256?: string | null;
+    provenance?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  /**
+   * URL-safe identifier used by page links, for example contact.
+   */
+  slug: string;
+  /**
+   * Draft pages stay private until they are ready to publish.
+   */
+  status?: ('draft' | 'published') | null;
+  /**
+   * Allow the site navigation settings to link to this page.
+   */
+  showInNavigation?: boolean | null;
+  /**
+   * Main page content.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Images retained from the legacy Portfolio archive.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        alt?: string | null;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  contactExtras?: {
+    /**
+     * Portrait or studio image shown beside the contact copy.
+     */
+    portrait?: (number | null) | Media;
+    /**
+     * Reusable links shown with your contact information.
+     */
+    socialLinks?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+    email?: string | null;
+    phone?: string | null;
+    /**
+     * For example Raleigh, North Carolina.
+     */
+    location?: string | null;
+    availability?: string | null;
+  };
+  /**
+   * Optional search engine and social sharing metadata.
+   */
+  seo?: {
+    /**
+     * Leave empty to use the document title.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Used when the page is shared on social platforms.
+     */
+    socialImage?: (number | null) | Media;
+  };
+  migrationMetadata?: {
+    source?: string | null;
+    version?: string | null;
+    snapshot?: string | null;
+    entityKey?: string | null;
+    inputDigest?: string | null;
+    legacyUrl?: string | null;
+    legacyPath?: string | null;
+    sha256?: string | null;
+    provenance?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -141,23 +620,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -184,12 +646,24 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -235,6 +709,259 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  status?: T;
+  client?: T;
+  year?: T;
+  categories?: T;
+  showOnHomepage?: T;
+  homepageOrder?: T;
+  homepagePresentation?:
+    | T
+    | {
+        driftWidth?: T;
+        driftOffset?: T;
+        driftHorizontalOffset?: T;
+        driftOverrides?: T;
+      };
+  shortDescription?: T;
+  videos?:
+    | T
+    | {
+        provider?: T;
+        embedUrl?: T;
+        videoId?: T;
+        title?: T;
+        posterImage?: T;
+        autoplay?: T;
+        loop?: T;
+        mute?: T;
+        aspectRatio?: T;
+        captionOrCredit?: T;
+        id?: T;
+      };
+  coverImage?: T;
+  mobileCoverImage?: T;
+  galleryPresentation?:
+    | T
+    | {
+        defaultMode?: T;
+        columns?: T;
+        orderColumns?: T;
+        gap?: T;
+        maxWidth?: T;
+      };
+  gallery?:
+    | T
+    | {
+        image?: T;
+        pairSlot?: T;
+        scale?: T;
+        altOverride?: T;
+        captionOverride?: T;
+        presentation?:
+          | T
+          | {
+              layoutSize?: T;
+              horizontalPosition?: T;
+              verticalOffset?: T;
+              orderMode?: T;
+              driftMode?: T;
+              mobile?:
+                | T
+                | {
+                    mode?: T;
+                    image?: T;
+                  };
+            };
+        id?: T;
+      };
+  scrubImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  homepageImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  relatedProjects?: T;
+  credits?:
+    | T
+    | {
+        role?: T;
+        name?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        socialImage?: T;
+      };
+  migrationMetadata?:
+    | T
+    | {
+        source?: T;
+        version?: T;
+        snapshot?: T;
+        entityKey?: T;
+        inputDigest?: T;
+        legacyUrl?: T;
+        legacyPath?: T;
+        sha256?: T;
+        provenance?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  status?: T;
+  showInNavigation?: T;
+  body?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        caption?: T;
+        id?: T;
+      };
+  contactExtras?:
+    | T
+    | {
+        portrait?: T;
+        socialLinks?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+            };
+        email?: T;
+        phone?: T;
+        location?: T;
+        availability?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        socialImage?: T;
+      };
+  migrationMetadata?:
+    | T
+    | {
+        source?: T;
+        version?: T;
+        snapshot?: T;
+        entityKey?: T;
+        inputDigest?: T;
+        legacyUrl?: T;
+        legacyPath?: T;
+        sha256?: T;
+        provenance?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  backgroundImage?: T;
+  backgroundBlur?: T;
+  layout?:
+    | T
+    | {
+        project?: T;
+        pairSlot?: T;
+        scale?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        socialImage?: T;
+      };
+  migrationMetadata?:
+    | T
+    | {
+        source?: T;
+        version?: T;
+        snapshot?: T;
+        entityKey?: T;
+        inputDigest?: T;
+        legacyUrl?: T;
+        legacyPath?: T;
+        sha256?: T;
+        provenance?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  focalPoint?:
+    | T
+    | {
+        x?: T;
+        y?: T;
+      };
+  doNotCrop?: T;
+  mobileReplacement?: T;
+  credit?: T;
+  migrationMetadata?:
+    | T
+    | {
+        source?: T;
+        version?: T;
+        snapshot?: T;
+        entityKey?: T;
+        inputDigest?: T;
+        legacyUrl?: T;
+        legacyPath?: T;
+        sha256?: T;
+        provenance?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -254,22 +981,6 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -310,6 +1021,294 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Visual sequence for the public homepage.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage-layout".
+ */
+export interface HomepageLayout {
+  id: number;
+  /**
+   * Written by the visual sequence editor.
+   */
+  placements?:
+    | {
+        project: number | Project;
+        pairSlot?: ('left' | 'right') | null;
+        scale?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Visual sequence for the public /projects page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects-index-layout".
+ */
+export interface ProjectsIndexLayout {
+  id: number;
+  /**
+   * Written by the visual sequence editor.
+   */
+  placements?:
+    | {
+        project: number | Project;
+        pairSlot?: ('left' | 'right') | null;
+        scale?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * The name shown in the browser title, header, and sharing metadata.
+   */
+  siteName: string;
+  /**
+   * Optional logo used by the header or sharing metadata.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Set the links and sequence visitors see in the site header.
+   */
+  navigation?:
+    | {
+        label: string;
+        type?: ('internal' | 'external') | null;
+        /**
+         * Choose the internal page this link should open.
+         */
+        page?: (number | null) | Page;
+        /**
+         * Include the full address, for example https://example.com.
+         */
+        url?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The copy, contact details, and portrait used on the contact page.
+   */
+  contact?: {
+    heading?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    /**
+     * For example Raleigh, North Carolina.
+     */
+    location?: string | null;
+    /**
+     * Optional line about project availability.
+     */
+    availability?: string | null;
+    /**
+     * Client list or other supporting paragraph.
+     */
+    clients?: string | null;
+    /**
+     * Optional award or recognition paragraph.
+     */
+    award?: string | null;
+    /**
+     * Short biography shown in the contact panel and page.
+     */
+    biography?: string | null;
+    /**
+     * Portrait or studio image shown beside the contact copy.
+     */
+    portrait?: (number | null) | Media;
+  };
+  /**
+   * Optional links shown with your contact information.
+   */
+  socialLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Choose the default gallery mode and its shared sizing constraints.
+   */
+  homepage?: {
+    /**
+     * Optional copy shown above the homepage project gallery.
+     */
+    intro?: string | null;
+    /**
+     * The mode visitors see before choosing a different layout on their device.
+     */
+    defaultLayoutMode?: ('drift' | 'columns' | 'order') | null;
+    /**
+     * Number of columns used by the homepage Columns mode.
+     */
+    columns?: number | null;
+    orderColumns?: number | null;
+    /**
+     * Shared image height in pixels for the homepage Row mode.
+     */
+    orderItemHeight?: number | null;
+    /**
+     * Maximum homepage gallery width as a percentage of the viewport.
+     */
+    maxWidth?: number | null;
+  };
+  /**
+   * Set the speed of the site-wide fades, hover interactions, layout changes, and interface feedback. Values are in milliseconds; 0 disables that transition.
+   */
+  motion?: {
+    /**
+     * Image, page, contact-panel, and lightbox fade transitions. A shorter value feels more immediate.
+     */
+    dissolveDuration?: number | null;
+    /**
+     * The soft background cross-fade triggered while hovering homepage projects.
+     */
+    ambientDissolveDuration?: number | null;
+    /**
+     * Photo expansion, hover titles, project-card reveals, and collection button expansion.
+     */
+    hoverDuration?: number | null;
+    /**
+     * How long images move between Drift, Columns, and Row. Set 0 for an instant switch.
+     */
+    layoutDuration?: number | null;
+    /**
+     * Small color, border, icon, toolbar, and control-state transitions throughout the site.
+     */
+    uiDuration?: number | null;
+  };
+  /**
+   * Fallback metadata used when an individual page or project has no overrides.
+   */
+  seo?: {
+    /**
+     * Leave empty to use the site title.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Image used when a page is shared without its own social image.
+     */
+    socialImage?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage-layout_select".
+ */
+export interface HomepageLayoutSelect<T extends boolean = true> {
+  placements?:
+    | T
+    | {
+        project?: T;
+        pairSlot?: T;
+        scale?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects-index-layout_select".
+ */
+export interface ProjectsIndexLayoutSelect<T extends boolean = true> {
+  placements?:
+    | T
+    | {
+        project?: T;
+        pairSlot?: T;
+        scale?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  logo?: T;
+  navigation?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        page?: T;
+        url?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  contact?:
+    | T
+    | {
+        heading?: T;
+        email?: T;
+        phone?: T;
+        location?: T;
+        availability?: T;
+        clients?: T;
+        award?: T;
+        biography?: T;
+        portrait?: T;
+      };
+  socialLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  homepage?:
+    | T
+    | {
+        intro?: T;
+        defaultLayoutMode?: T;
+        columns?: T;
+        orderColumns?: T;
+        orderItemHeight?: T;
+        maxWidth?: T;
+      };
+  motion?:
+    | T
+    | {
+        dissolveDuration?: T;
+        ambientDissolveDuration?: T;
+        hoverDuration?: T;
+        layoutDuration?: T;
+        uiDuration?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        socialImage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

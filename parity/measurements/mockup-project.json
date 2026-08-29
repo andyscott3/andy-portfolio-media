@@ -1,0 +1,154 @@
+{
+  "body": {
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 4079.9375
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "18.504px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+  },
+  "header": {
+    "rect": {
+      "x": 18,
+      "y": 18,
+      "width": 1404,
+      "height": 51.796875
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "31.4568px",
+    "fontWeight": "400",
+    "lineHeight": "31.4568px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "logo": {
+    "rect": {
+      "x": 614.09375,
+      "y": 29.09375,
+      "width": 211.8125,
+      "height": 40.703125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "40.7088px",
+    "fontWeight": "400",
+    "lineHeight": "40.7088px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "nav": {
+    "rect": {
+      "x": 40.203125,
+      "y": 29.09375,
+      "width": 325.578125,
+      "height": 31.453125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "31.4568px",
+    "fontWeight": "400",
+    "lineHeight": "31.4568px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "control": {
+    "rect": {
+      "x": 1300.0625,
+      "y": 29.09375,
+      "width": 99.734375,
+      "height": 31.453125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "31.4568px",
+    "fontWeight": "400",
+    "lineHeight": "31.4568px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "layoutControl": {
+    "rect": {
+      "x": 649,
+      "y": 818,
+      "width": 142,
+      "height": 58
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "18.504px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "toggle": {
+    "rect": {
+      "x": 649,
+      "y": 818,
+      "width": 142,
+      "height": 58
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "18.504px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "backgrounds": [
+    "0",
+    "0"
+  ],
+  "cards": [],
+  "galleryImages": [
+    {
+      "x": 43.203125,
+      "y": 215.34375,
+      "width": 676.796875,
+      "height": 845.984375
+    },
+    {
+      "x": 752,
+      "y": 215.34375,
+      "width": 595.578125,
+      "height": 845.984375
+    },
+    {
+      "x": 205.625,
+      "y": 1127.828125,
+      "width": 744.46875,
+      "height": 931.078125
+    },
+    {
+      "x": 43.203125,
+      "y": 2125.40625,
+      "width": 676.796875,
+      "height": 846.4375
+    },
+    {
+      "x": 752,
+      "y": 2125.40625,
+      "width": 595.578125,
+      "height": 846.4375
+    },
+    {
+      "x": 205.625,
+      "y": 3038.34375,
+      "width": 744.46875,
+      "height": 930.578125
+    }
+  ],
+  "galleryTitle": null,
+  "gradient": null,
+  "grid8": null,
+  "grid4": null
+}

@@ -1,10 +1,8 @@
 import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
+import { testUser } from './test-user.js'
 
-export const testUser = {
-  email: 'dev@payloadcms.com',
-  password: 'test',
-}
+export { testUser }
 
 /**
  * Seeds a test user for e2e admin tests.

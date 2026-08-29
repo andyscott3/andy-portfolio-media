@@ -1,0 +1,1245 @@
+{
+  "body": {
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 19743.453125
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "18.504px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+  },
+  "header": {
+    "rect": {
+      "x": 18,
+      "y": 18,
+      "width": 1404,
+      "height": 51.796875
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "31.4568px",
+    "fontWeight": "400",
+    "lineHeight": "31.4568px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "logo": {
+    "rect": {
+      "x": 614.09375,
+      "y": 29.09375,
+      "width": 211.8125,
+      "height": 40.703125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "40.7088px",
+    "fontWeight": "400",
+    "lineHeight": "40.7088px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "nav": {
+    "rect": {
+      "x": 40.203125,
+      "y": 29.09375,
+      "width": 325.578125,
+      "height": 31.453125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "31.4568px",
+    "fontWeight": "400",
+    "lineHeight": "31.4568px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "control": {
+    "rect": {
+      "x": 1300.0625,
+      "y": 29.09375,
+      "width": 99.734375,
+      "height": 31.453125
+    },
+    "fontFamily": "Cormorant, Icons",
+    "fontSize": "31.4568px",
+    "fontWeight": "400",
+    "lineHeight": "31.4568px",
+    "color": "rgb(17, 17, 17)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "layoutControl": {
+    "rect": {
+      "x": 649,
+      "y": 818,
+      "width": 142,
+      "height": 58
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "18.504px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "toggle": {
+    "rect": {
+      "x": 649,
+      "y": 818,
+      "width": 142,
+      "height": 58
+    },
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "18.504px",
+    "fontWeight": "400",
+    "lineHeight": "normal",
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+  },
+  "backgrounds": [
+    "0",
+    "0"
+  ],
+  "cards": [
+    {
+      "rect": {
+        "x": 129.3125,
+        "y": 122.4375,
+        "width": 568.046875,
+        "height": 787.921875
+      },
+      "frameRect": {
+        "x": 200.546875,
+        "y": 193.671875,
+        "width": 425.578125,
+        "height": 531.96875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 697.359375,
+        "y": 94.15625,
+        "width": 613.3125,
+        "height": 844.5
+      },
+      "frameRect": {
+        "x": 768.59375,
+        "y": 165.390625,
+        "width": 470.84375,
+        "height": 588.546875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 152.8125,
+        "y": 1054.65625,
+        "width": 474.390625,
+        "height": 670.84375
+      },
+      "frameRect": {
+        "x": 224.046875,
+        "y": 1125.890625,
+        "width": 331.921875,
+        "height": 414.890625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 627.203125,
+        "y": 938.65625,
+        "width": 659.984375,
+        "height": 902.84375
+      },
+      "frameRect": {
+        "x": 698.4375,
+        "y": 1009.890625,
+        "width": 517.515625,
+        "height": 646.890625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 22.796875,
+        "y": 1901.78125,
+        "width": 644.71875,
+        "height": 590.78125
+      },
+      "frameRect": {
+        "x": 94.03125,
+        "y": 1973.015625,
+        "width": 502.25,
+        "height": 334.828125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 667.515625,
+        "y": 1841.5,
+        "width": 749.6875,
+        "height": 711.359375
+      },
+      "frameRect": {
+        "x": 738.75,
+        "y": 1912.734375,
+        "width": 607.21875,
+        "height": 455.40625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 147.765625,
+        "y": 2743.421875,
+        "width": 561.390625,
+        "height": 491.59375
+      },
+      "frameRect": {
+        "x": 219,
+        "y": 2814.65625,
+        "width": 418.921875,
+        "height": 235.640625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 709.15625,
+        "y": 2552.859375,
+        "width": 583.078125,
+        "height": 872.71875
+      },
+      "frameRect": {
+        "x": 780.390625,
+        "y": 2624.09375,
+        "width": 440.609375,
+        "height": 616.765625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 125.265625,
+        "y": 3425.578125,
+        "width": 656.546875,
+        "height": 898.546875
+      },
+      "frameRect": {
+        "x": 196.5,
+        "y": 3496.8125,
+        "width": 514.078125,
+        "height": 642.59375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 781.8125,
+        "y": 3484.765625,
+        "width": 532.921875,
+        "height": 780.171875
+      },
+      "frameRect": {
+        "x": 853.046875,
+        "y": 3556,
+        "width": 390.453125,
+        "height": 488.0625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 198.609375,
+        "y": 4350.109375,
+        "width": 512.453125,
+        "height": 749.25
+      },
+      "frameRect": {
+        "x": 269.84375,
+        "y": 4421.34375,
+        "width": 369.984375,
+        "height": 493.296875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 711.0625,
+        "y": 4324.125,
+        "width": 530.3125,
+        "height": 801.234375
+      },
+      "frameRect": {
+        "x": 782.296875,
+        "y": 4395.359375,
+        "width": 387.84375,
+        "height": 581.90625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 66.125,
+        "y": 5125.359375,
+        "width": 558.0625,
+        "height": 810.0625
+      },
+      "frameRect": {
+        "x": 137.359375,
+        "y": 5196.59375,
+        "width": 415.59375,
+        "height": 554.109375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 624.1875,
+        "y": 5200,
+        "width": 749.6875,
+        "height": 660.765625
+      },
+      "frameRect": {
+        "x": 695.421875,
+        "y": 5271.234375,
+        "width": 607.21875,
+        "height": 404.8125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 97.046875,
+        "y": 5935.421875,
+        "width": 586.171875,
+        "height": 810.578125
+      },
+      "frameRect": {
+        "x": 168.28125,
+        "y": 6006.65625,
+        "width": 443.703125,
+        "height": 554.625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 683.21875,
+        "y": 6067.25,
+        "width": 659.71875,
+        "height": 546.90625
+      },
+      "frameRect": {
+        "x": 754.453125,
+        "y": 6138.484375,
+        "width": 517.25,
+        "height": 290.953125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 49.8125,
+        "y": 6746,
+        "width": 710.625,
+        "height": 661.765625
+      },
+      "frameRect": {
+        "x": 121.046875,
+        "y": 6817.234375,
+        "width": 568.15625,
+        "height": 405.8125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 760.4375,
+        "y": 6811.859375,
+        "width": 629.734375,
+        "height": 530.03125
+      },
+      "frameRect": {
+        "x": 831.671875,
+        "y": 6883.09375,
+        "width": 487.265625,
+        "height": 274.078125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 45.28125,
+        "y": 7438.5625,
+        "width": 689.703125,
+        "height": 563.765625
+      },
+      "frameRect": {
+        "x": 116.515625,
+        "y": 7509.796875,
+        "width": 547.234375,
+        "height": 307.8125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 734.984375,
+        "y": 7407.765625,
+        "width": 659.71875,
+        "height": 625.375
+      },
+      "frameRect": {
+        "x": 806.21875,
+        "y": 7479,
+        "width": 517.25,
+        "height": 369.421875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 54.59375,
+        "y": 8033.140625,
+        "width": 611.125,
+        "height": 880.8125
+      },
+      "frameRect": {
+        "x": 125.828125,
+        "y": 8104.375,
+        "width": 468.65625,
+        "height": 624.859375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 665.71875,
+        "y": 8153.15625,
+        "width": 719.6875,
+        "height": 640.765625
+      },
+      "frameRect": {
+        "x": 736.953125,
+        "y": 8224.390625,
+        "width": 577.21875,
+        "height": 384.8125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 93.21875,
+        "y": 8913.953125,
+        "width": 563.859375,
+        "height": 817.796875
+      },
+      "frameRect": {
+        "x": 164.453125,
+        "y": 8985.1875,
+        "width": 421.390625,
+        "height": 561.84375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 657.078125,
+        "y": 8975.984375,
+        "width": 689.703125,
+        "height": 693.734375
+      },
+      "frameRect": {
+        "x": 728.3125,
+        "y": 9047.21875,
+        "width": 547.234375,
+        "height": 437.78125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 43.625,
+        "y": 9731.75,
+        "width": 674.71875,
+        "height": 610.78125
+      },
+      "frameRect": {
+        "x": 114.859375,
+        "y": 9802.984375,
+        "width": 532.25,
+        "height": 354.828125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 718.34375,
+        "y": 9758.546875,
+        "width": 678.015625,
+        "height": 557.1875
+      },
+      "frameRect": {
+        "x": 789.578125,
+        "y": 9829.78125,
+        "width": 535.546875,
+        "height": 301.234375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 39.140625,
+        "y": 10342.53125,
+        "width": 747.25,
+        "height": 659.09375
+      },
+      "frameRect": {
+        "x": 110.375,
+        "y": 10413.765625,
+        "width": 604.78125,
+        "height": 403.140625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 786.390625,
+        "y": 10411.359375,
+        "width": 614.453125,
+        "height": 521.4375
+      },
+      "frameRect": {
+        "x": 857.625,
+        "y": 10482.59375,
+        "width": 471.984375,
+        "height": 265.484375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 104.125,
+        "y": 11001.625,
+        "width": 572.015625,
+        "height": 793.015625
+      },
+      "frameRect": {
+        "x": 175.359375,
+        "y": 11072.859375,
+        "width": 429.546875,
+        "height": 537.0625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 676.140625,
+        "y": 11076.1875,
+        "width": 659.71875,
+        "height": 643.890625
+      },
+      "frameRect": {
+        "x": 747.375,
+        "y": 11147.421875,
+        "width": 517.25,
+        "height": 387.9375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 73.65625,
+        "y": 11914.84375,
+        "width": 704.828125,
+        "height": 572.265625
+      },
+      "frameRect": {
+        "x": 144.890625,
+        "y": 11986.078125,
+        "width": 562.359375,
+        "height": 316.3125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 778.484375,
+        "y": 11794.640625,
+        "width": 587.859375,
+        "height": 812.6875
+      },
+      "frameRect": {
+        "x": 849.71875,
+        "y": 11865.875,
+        "width": 445.390625,
+        "height": 556.734375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 84.828125,
+        "y": 12741.90625,
+        "width": 719.6875,
+        "height": 599.03125
+      },
+      "frameRect": {
+        "x": 156.0625,
+        "y": 12813.140625,
+        "width": 577.21875,
+        "height": 343.078125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 804.515625,
+        "y": 12607.328125,
+        "width": 550.640625,
+        "height": 868.203125
+      },
+      "frameRect": {
+        "x": 875.75,
+        "y": 12678.5625,
+        "width": 408.171875,
+        "height": 612.25
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 33.921875,
+        "y": 13475.53125,
+        "width": 622.46875,
+        "height": 990.640625
+      },
+      "frameRect": {
+        "x": 105.15625,
+        "y": 13546.765625,
+        "width": 480,
+        "height": 734.6875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 656.390625,
+        "y": 13640.46875,
+        "width": 749.6875,
+        "height": 660.765625
+      },
+      "frameRect": {
+        "x": 727.625,
+        "y": 13711.703125,
+        "width": 607.21875,
+        "height": 404.8125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 62.9375,
+        "y": 14466.171875,
+        "width": 644.71875,
+        "height": 632.640625
+      },
+      "frameRect": {
+        "x": 134.171875,
+        "y": 14537.40625,
+        "width": 502.25,
+        "height": 376.6875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 707.65625,
+        "y": 14506.3125,
+        "width": 669.40625,
+        "height": 552.34375
+      },
+      "frameRect": {
+        "x": 778.890625,
+        "y": 14577.546875,
+        "width": 526.9375,
+        "height": 296.390625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 104.75,
+        "y": 15098.8125,
+        "width": 543.359375,
+        "height": 790.46875
+      },
+      "frameRect": {
+        "x": 175.984375,
+        "y": 15170.046875,
+        "width": 400.890625,
+        "height": 534.515625
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 648.109375,
+        "y": 15250.328125,
+        "width": 687.125,
+        "height": 487.421875
+      },
+      "frameRect": {
+        "x": 719.34375,
+        "y": 15321.5625,
+        "width": 544.65625,
+        "height": 231.46875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 141.796875,
+        "y": 15889.28125,
+        "width": 593.265625,
+        "height": 857
+      },
+      "frameRect": {
+        "x": 213.03125,
+        "y": 15960.515625,
+        "width": 450.796875,
+        "height": 601.046875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 735.0625,
+        "y": 15926.890625,
+        "width": 563.140625,
+        "height": 781.78125
+      },
+      "frameRect": {
+        "x": 806.296875,
+        "y": 15998.125,
+        "width": 420.671875,
+        "height": 525.828125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 26.0625,
+        "y": 16781.15625,
+        "width": 683.796875,
+        "height": 560.4375
+      },
+      "frameRect": {
+        "x": 97.296875,
+        "y": 16852.390625,
+        "width": 541.328125,
+        "height": 304.484375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 709.859375,
+        "y": 16746.28125,
+        "width": 704.0625,
+        "height": 630.1875
+      },
+      "frameRect": {
+        "x": 781.09375,
+        "y": 16817.515625,
+        "width": 561.59375,
+        "height": 374.234375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 15.296875,
+        "y": 17414.015625,
+        "width": 704.703125,
+        "height": 630.625
+      },
+      "frameRect": {
+        "x": 86.53125,
+        "y": 17485.25,
+        "width": 562.234375,
+        "height": 374.671875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 720,
+        "y": 17376.46875,
+        "width": 704.703125,
+        "height": 705.734375
+      },
+      "frameRect": {
+        "x": 791.234375,
+        "y": 17447.703125,
+        "width": 562.234375,
+        "height": 449.78125
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": -7.203125,
+        "y": 18082.203125,
+        "width": 779.671875,
+        "height": 748.1875
+      },
+      "frameRect": {
+        "x": 64.03125,
+        "y": 18153.4375,
+        "width": 637.203125,
+        "height": 492.234375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 772.46875,
+        "y": 18150.84375,
+        "width": 674.71875,
+        "height": 610.890625
+      },
+      "frameRect": {
+        "x": 843.703125,
+        "y": 18222.078125,
+        "width": 532.25,
+        "height": 354.9375
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    },
+    {
+      "rect": {
+        "x": 345.15625,
+        "y": 18830.390625,
+        "width": 749.6875,
+        "height": 978.75
+      },
+      "frameRect": {
+        "x": 416.390625,
+        "y": 18901.625,
+        "width": 607.21875,
+        "height": 759.421875
+      },
+      "title": {
+        "fontFamily": "Cormorant, Icons",
+        "fontSize": "31.4568px",
+        "fontWeight": "400",
+        "lineHeight": "36.1753px",
+        "color": "rgb(17, 17, 17)",
+        "opacity": "0"
+      },
+      "tagsOpacity": "0"
+    }
+  ],
+  "galleryImages": [],
+  "galleryTitle": null,
+  "gradient": null,
+  "grid8": null,
+  "grid4": null
+}

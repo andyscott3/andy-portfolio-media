@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-08-19T17:58:04.709Z",
+  "source_site": "https://andyjscott.com",
+  "report_version": 1,
+  "pages": {
+    "total": 64,
+    "actionable_redirects": 62,
+    "decisions_or_content_blocks": 0,
+    "by_status": {
+      "proposed": 1,
+      "ready": 3,
+      "ready_after_import": 60
+    }
+  },
+  "images": {
+    "manifest_placements": 977,
+    "distinct_cargo_source_urls": 714,
+    "distinct_archived_binaries": 708,
+    "candidate_url_rows": 1500,
+    "candidate_url_conflicts": 0,
+    "source_urls_directly_redirectable": 0
+  },
+  "integrity": {
+    "page_manifest_sha256": "29cdb6267dff1f717a6d0efcd7daf080c84986ff6be43266ca807413674b16e5",
+    "image_manifest_sha256": "84fc1cc3e454d4120ed12b7c4e0a4470056cb91a19690feb789a88c3e6d5f19e"
+  }
+}
