@@ -382,7 +382,14 @@ function RendererBody({
     >
       {backgroundUrl && !editorMode ? (
         <div aria-hidden="true" className="project-page__background">
-          <Image alt="" fill sizes="100vw" src={backgroundUrl} unoptimized />
+          <Image
+            alt=""
+            fetchPriority="high"
+            fill
+            loading="eager"
+            sizes="(max-width: 720px) 480px, 768px"
+            src={backgroundUrl}
+          />
         </div>
       ) : null}
       <h1 className="visually-hidden">{previewProject?.title ?? ''}</h1>

@@ -21,8 +21,6 @@ const RESERVED_PUBLIC_SLUGS = new Set([
   'projects',
 ])
 
-export const dynamic = 'force-dynamic'
-
 const getPublishedPage = cache(async (slug: string) => {
   if (RESERVED_PUBLIC_SLUGS.has(slug)) return null
 
@@ -31,6 +29,23 @@ const getPublishedPage = cache(async (slug: string) => {
     collection: 'pages',
     depth: 1,
     limit: 1,
+    select: {
+      title: true,
+      slug: true,
+      status: true,
+      body: true,
+      gallery: {
+        image: true,
+        alt: true,
+        caption: true,
+        id: true,
+      },
+      seo: {
+        title: true,
+        description: true,
+        socialImage: true,
+      },
+    },
     where: {
       slug: { equals: slug },
       status: { equals: 'published' },

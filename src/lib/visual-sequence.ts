@@ -22,6 +22,10 @@ export type SequencePlacement = {
   scale?: number | null
 }
 
+type DefaultDriftPlacement = SequencePlacement & {
+  verticalOffset?: number | null
+}
+
 export type SequenceRow<T extends SequencePlacement> =
   | { type: 'single'; item: T }
   | { type: 'pair'; left: T; right: T }
@@ -60,6 +64,63 @@ export function deriveRows<T extends SequencePlacement>(items: readonly T[]): Se
   }
 
   return rows
+}
+
+/**
+ * Give an uncurated gallery a stable editorial Drift composition. This is
+ * deliberately deterministic rather than truly random so hydration, layout
+ * transitions, and return visits never reshuffle the photographs.
+ *
+ * The rhythm repeats one restrained single followed by three staggered pairs.
+ * A gallery with hand-authored placement data never calls this fallback.
+ */
+export function deriveDefaultDriftSequence<T extends DefaultDriftPlacement>(
+  items: readonly T[],
+): T[] {
+  const singleScales = [0.66, 0.58, 0.72, 0.62]
+  const leftScales = [0.84, 0.98, 0.74, 0.9]
+  const rightScales = [0.98, 0.76, 0.9, 0.82]
+  const leftOffsets = [0, 34, -18, 22]
+  const rightOffsets = [28, -12, 34, -20]
+  const sequence: T[] = []
+  let itemIndex = 0
+  let rowIndex = 0
+
+  while (itemIndex < items.length) {
+    const patternIndex = rowIndex % singleScales.length
+    const remaining = items.length - itemIndex
+    // Do not strand the last two photographs as back-to-back singles.
+    const singleRow = remaining === 1 || (rowIndex % 4 === 0 && remaining !== 2)
+
+    if (singleRow) {
+      sequence.push({
+        ...items[itemIndex],
+        pairSlot: null,
+        scale: singleScales[patternIndex],
+        verticalOffset: 0,
+      })
+      itemIndex += 1
+      rowIndex += 1
+      continue
+    }
+
+    sequence.push({
+      ...items[itemIndex],
+      pairSlot: 'left',
+      scale: leftScales[patternIndex],
+      verticalOffset: leftOffsets[patternIndex],
+    })
+    sequence.push({
+      ...items[itemIndex + 1],
+      pairSlot: 'right',
+      scale: rightScales[patternIndex],
+      verticalOffset: rightOffsets[patternIndex],
+    })
+    itemIndex += 2
+    rowIndex += 1
+  }
+
+  return sequence
 }
 
 /** Flatten rows back into the plain sequence used by Columns/Row modes. */

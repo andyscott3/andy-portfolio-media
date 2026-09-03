@@ -41,6 +41,19 @@ describe('collection document', () => {
       .toEqual([5, 5, 4, 4])
   })
 
+  it('packs weighted gallery items into the currently shortest column', () => {
+    const items = [
+      { id: 'portrait', height: 3 },
+      { id: 'landscape-1', height: 1 },
+      { id: 'landscape-2', height: 1 },
+      { id: 'landscape-3', height: 1 },
+    ]
+
+    expect(splitIntoBalancedColumns(items, 2, (item) => item.height)
+      .map((column) => column.map((item) => item.id)))
+      .toEqual([['portrait'], ['landscape-1', 'landscape-2', 'landscape-3']])
+  })
+
   it('accepts the current version and rejects unknown versions', () => {
     expect(isCollectionDocument(EMPTY_COLLECTION)).toBe(true)
     expect(isCollectionDocument({ ...EMPTY_COLLECTION, version: 2 })).toBe(false)

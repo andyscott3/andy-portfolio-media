@@ -168,6 +168,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const categoryStyle = backgroundUrl
     ? ({ '--category-background-blur': `${backgroundBlur}px` } as CSSProperties)
     : undefined
+  // The first project cover is the content LCP when it exists. Otherwise the
+  // full-bleed category artwork is the only meaningful image on the route.
+  const categoryBackgroundIsLcp = !projects[0]?.coverUrl
 
   return (
     <CardLayoutPreviewProvider>
@@ -178,7 +181,14 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       >
         {backgroundUrl ? (
           <div aria-hidden="true" className="category-index__background">
-            <Image alt="" fill sizes="100vw" src={backgroundUrl} unoptimized />
+            <Image
+              alt=""
+              fetchPriority={categoryBackgroundIsLcp ? 'high' : 'low'}
+              fill
+              loading={categoryBackgroundIsLcp ? 'eager' : 'lazy'}
+              sizes="116vw"
+              src={backgroundUrl}
+            />
           </div>
         ) : null}
         <h1 id="category-title">{category.name}</h1>

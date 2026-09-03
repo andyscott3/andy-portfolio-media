@@ -2,12 +2,16 @@ import type { Metadata } from 'next'
 
 import ContactContent from '@/components/contact-content'
 import { getMediaDimensions, getMediaUrl } from '@/lib/media'
+import { getSiteSettings } from '@/lib/metadata'
 import { getPayloadClient } from '@/lib/payload'
 
 export const metadata: Metadata = {
   title: 'Contact',
 }
 
+// Contact details are CMS-managed and the current OpenNext deployment does
+// not yet have a shared incremental-cache resource. Keep this route fresh on
+// every request instead of baking contact data into the deployment output.
 export const dynamic = 'force-dynamic'
 
 export default async function ContactPage() {
@@ -20,6 +24,17 @@ export default async function ContactPage() {
     collection: 'pages',
     depth: 1,
     limit: 1,
+    select: {
+      title: true,
+      body: true,
+      contactExtras: {
+        portrait: true,
+        socialLinks: {
+          label: true,
+          url: true,
+        },
+      },
+    },
     where: {
       slug: { equals: 'contact' },
       status: { equals: 'published' },
@@ -61,10 +76,9 @@ export default async function ContactPage() {
   }
 
   // Legacy fallback (pre-migration).
-  const settings = await payload.findGlobal({
-    slug: 'site-settings',
-    depth: 1,
-  })
+  // Reuse the root layout's request-scoped settings lookup for the migration
+  // fallback, rather than issuing a second global query in the same render.
+  const settings = await getSiteSettings()
   const contact = settings.contact
   const portrait =
     contact?.portrait && typeof contact.portrait !== 'number'

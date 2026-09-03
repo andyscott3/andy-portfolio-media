@@ -88,9 +88,11 @@ export default function ContactContent({
         <div className={portraitClass}>
           <Image
             alt={contact.portrait.alt}
+            fetchPriority={variant === 'page' ? 'high' : 'auto'}
             height={contact.portrait.height}
+            loading={variant === 'page' ? 'eager' : 'lazy'}
+            sizes="(max-width: 720px) 100vw, 33vw"
             src={contact.portrait.url}
-            unoptimized
             width={contact.portrait.width}
           />
         </div>

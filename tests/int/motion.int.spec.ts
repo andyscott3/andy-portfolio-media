@@ -31,7 +31,7 @@ describe('motion settings', () => {
 
   it('emits the same millisecond values consumed by CSS and client timers', () => {
     expect(motionCssVariables({ layoutDuration: 2400 })).toMatchObject({
-      '--motion-layout-duration': '2400ms',
+      '--motion-layout-duration': '900ms',
       '--motion-dissolve-duration': '1000ms',
     })
   })

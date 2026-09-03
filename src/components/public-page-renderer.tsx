@@ -1,7 +1,7 @@
-import Image from 'next/image'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { SerializedEditorState, SerializedLexicalNode } from '@payloadcms/richtext-lexical/lexical'
 
+import ProjectGallery, { type ProjectGalleryItem } from '@/components/project-gallery'
 import { getMediaDimensions, getMediaUrl } from '@/lib/media'
 import type { Media } from '@/payload-types'
 
@@ -14,6 +14,7 @@ type PublicPageGalleryItem = {
 
 type PublicPage = {
   title: string
+  slug: string
   body?: unknown
   gallery?: PublicPageGalleryItem[] | null
 }
@@ -24,9 +25,31 @@ export default function PublicPageRenderer({
   page: PublicPage
 }) {
   const isPortfolioArchive = page.title.trim().toLowerCase() === 'portfolio'
+  const galleryItems: ProjectGalleryItem[] = (page.gallery ?? []).flatMap((item, index) => {
+    const url = getMediaUrl(item.image)
+    if (!url) return []
+
+    const media = typeof item.image === 'number' ? undefined : item.image
+    const dimensions = getMediaDimensions(item.image)
+    const id = item.id ?? media?.id ?? `${page.slug}-${index}`
+
+    return [{
+      alt: item.alt?.trim() || media?.alt || `Portfolio image ${index + 1}`,
+      caption: item.caption?.trim() || media?.caption,
+      filename: media?.filename?.trim() || `portfolio-image-${index + 1}`,
+      height: dimensions.height,
+      id,
+      mediaId: String(media?.id ?? id),
+      projectSlug: page.slug,
+      projectTitle: page.title,
+      renderId: `page-${page.slug}-${id}-${index}`,
+      url,
+      width: dimensions.width,
+    }]
+  })
 
   return (
-    <article className="public-page">
+    <article className={`public-page${isPortfolioArchive ? ' public-page--portfolio' : ''}`}>
       {!isPortfolioArchive ? <h1>{page.title}</h1> : null}
       {!isPortfolioArchive && page.body ? (
         <div className="public-page__body">
@@ -35,40 +58,19 @@ export default function PublicPageRenderer({
           />
         </div>
       ) : null}
-      {page.gallery?.length ? (
-        <section
-          aria-label="Portfolio archive"
-          className="public-page__gallery"
-          style={{
-            display: 'grid',
-            gap: 'clamp(1rem, 3vw, 3rem)',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 18rem), 1fr))',
-            marginTop: isPortfolioArchive ? 0 : 'clamp(3rem, 8vw, 8rem)',
-          }}
-        >
-          {page.gallery.map((item, index) => {
-            const url = getMediaUrl(item.image)
-            if (!url) return null
-
-            const media = typeof item.image === 'number' ? undefined : item.image
-            const dimensions = getMediaDimensions(item.image)
-            const alt = item.alt?.trim() || media?.alt || `Portfolio image ${index + 1}`
-            const caption = item.caption?.trim() || media?.caption
-
-            return (
-              <figure key={item.id ?? `${url}-${index}`} style={{ margin: 0 }}>
-                <Image
-                  alt={alt}
-                  height={dimensions.height}
-                  src={url}
-                  style={{ display: 'block', height: 'auto', width: '100%' }}
-                  unoptimized
-                  width={dimensions.width}
-                />
-                {caption ? <figcaption style={{ marginTop: '0.65rem' }}>{caption}</figcaption> : null}
-              </figure>
-            )
-          })}
+      {galleryItems.length ? (
+        <section aria-label={`${page.title} gallery`} className="public-page__gallery">
+          <ProjectGallery
+            columns={4}
+            eagerFirstImage
+            gap={32}
+            initialMode="columns"
+            items={galleryItems}
+            layoutLabel={`${page.title} gallery layout`}
+            maxWidth={100}
+            orderItemHeight={220}
+            showCaptions
+          />
         </section>
       ) : null}
     </article>

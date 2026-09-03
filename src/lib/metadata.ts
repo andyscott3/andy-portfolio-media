@@ -159,5 +159,53 @@ export const getSiteSettings = cache(async () => {
   return payload.findGlobal({
     slug: 'site-settings',
     depth: 1,
+    // Keep the shared public settings read to fields consumed by the root
+    // chrome, public pages, and metadata. Relationship fields stay populated
+    // at depth 1 so configured navigation and social images keep working.
+    select: {
+      siteName: true,
+      logo: true,
+      navigation: {
+        label: true,
+        type: true,
+        page: true,
+        url: true,
+        openInNewTab: true,
+      },
+      contact: {
+        heading: true,
+        email: true,
+        phone: true,
+        location: true,
+        availability: true,
+        clients: true,
+        award: true,
+        biography: true,
+        portrait: true,
+      },
+      socialLinks: {
+        label: true,
+        url: true,
+      },
+      homepage: {
+        intro: true,
+        defaultLayoutMode: true,
+        columns: true,
+        orderItemHeight: true,
+        maxWidth: true,
+      },
+      motion: {
+        dissolveDuration: true,
+        ambientDissolveDuration: true,
+        hoverDuration: true,
+        layoutDuration: true,
+        uiDuration: true,
+      },
+      seo: {
+        title: true,
+        description: true,
+        socialImage: true,
+      },
+    },
   })
 })

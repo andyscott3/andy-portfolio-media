@@ -4,11 +4,55 @@ const layoutButtonName = (mode: 'columns' | 'order' | 'drift') =>
   `${mode === 'order' ? 'Row' : mode === 'columns' ? 'Columns' : 'Drift'} layout`
 
 test.describe('Frontend', () => {
+  test('homepage prioritizes only visible covers and emits responsive sources', async ({ page }) => {
+    await page.goto('http://localhost:3000', { waitUntil: 'domcontentloaded' })
+
+    const cards = page.locator('.portfolio-card')
+    expect(await cards.count()).toBeGreaterThanOrEqual(3)
+
+    const covers = cards.locator('.portfolio-card__frame img:first-child')
+    expect(await covers.count()).toBeGreaterThanOrEqual(3)
+    await expect(covers.nth(0)).toHaveAttribute('loading', 'eager')
+    await expect(covers.nth(1)).toHaveAttribute('loading', 'eager')
+    await expect(covers.nth(2)).toHaveAttribute('loading', 'lazy')
+
+    expect(await page.locator('img[loading="eager"]').count()).toBeLessThanOrEqual(2)
+    await expect(covers.nth(0)).toHaveAttribute(
+      'srcset',
+      /\/(?:_next\/image\?url=|api\/media-image\?file=)/,
+    )
+    await expect
+      .poll(() => covers.nth(0).evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0)
+  })
+
+  test('homepage cover frames retain portrait and landscape source ratios', async ({ page }) => {
+    await page.goto('http://localhost:3000', { waitUntil: 'domcontentloaded' })
+
+    const frames = page.locator('.portfolio-card__frame')
+    for (const index of [0, 1]) {
+      const frame = frames.nth(index)
+      const image = frame.locator('img').first()
+      await expect
+        .poll(() => image.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0)
+      const ratios = await frame.evaluate((node) => {
+        const image = node.querySelector('img') as HTMLImageElement
+        const rect = node.getBoundingClientRect()
+        return {
+          frame: rect.width / rect.height,
+          source: image.naturalWidth / image.naturalHeight,
+        }
+      })
+      expect(ratios.frame).toBeCloseTo(ratios.source, 2)
+    }
+  })
+
   test('homepage modes preserve each main thumbnail ratio', async ({ page }) => {
-    await page.goto('http://localhost:3000')
+    await page.goto('http://localhost:3000', { waitUntil: 'domcontentloaded' })
 
     await expect(page).toHaveTitle(/Andy J\. Scott/)
-    await expect(page.locator('.portfolio-card')).toHaveCount(3)
+    expect(await page.locator('.portfolio-card').count()).toBeGreaterThanOrEqual(3)
 
     const frame = page.locator('.portfolio-card__frame').first()
     const activeImageSource = () =>
@@ -21,7 +65,6 @@ test.describe('Frontend', () => {
       const rect = node.getBoundingClientRect()
       return rect.width / rect.height
     })
-
     const mainImage = await activeImageSource()
     await frame.hover({ position: { x: 200, y: 250 } })
     const mainBackground = await page
@@ -224,8 +267,16 @@ test.describe('Frontend', () => {
         }),
       )
 
-      expect(settled).toEqual(landed)
-      expect(settled.every((card) => card.willChange === 'transform')).toBe(true)
+      settled.forEach((card, index) => {
+        // Browsers may report the last composited frame as 0.99999 before
+        // normalizing it to the identity matrix. Guard against perceptible
+        // movement rather than failing on a hundredth of a CSS pixel.
+        expect(card.x).toBeCloseTo(landed[index].x, 1)
+        expect(card.y).toBeCloseTo(landed[index].y, 1)
+        expect(card.width).toBeCloseTo(landed[index].width, 1)
+        expect(card.height).toBeCloseTo(landed[index].height, 1)
+        expect(card.willChange).toBe('transform')
+      })
     }
   })
 

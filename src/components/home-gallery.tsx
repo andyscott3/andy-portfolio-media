@@ -14,8 +14,15 @@ import {
 import type { LayoutMode } from '@/lib/layout-mode'
 import { computeCropStyle } from '@/components/admin/visual-editor/focal-point'
 import { readMotionDuration } from '@/lib/motion'
+import { useScrubPreloader, type ScrubInteraction } from '@/lib/scrub-preloader'
 import { useResponsiveColumnCount } from '@/components/responsive-layout-columns'
 import { splitIntoBalancedColumns } from '@/lib/layout-columns'
+import {
+  calculateAnchoredScroll,
+  isNearViewport,
+  selectViewportAnchor,
+  shouldAnchorLayoutTransition,
+} from '@/lib/layout-transition'
 import SequenceGrid from '@/components/sequence-grid'
 import type { PairSlot } from '@/lib/visual-sequence'
 import {
@@ -93,7 +100,7 @@ function ProjectCard({
   mode,
   onAmbient,
   onPointerTitle,
-  priority,
+  aboveFold,
   project,
   register,
   selected,
@@ -102,20 +109,39 @@ function ProjectCard({
   mode: LayoutMode
   onAmbient: (url: string) => void
   onPointerTitle: (value: { title: string; x: number; y: number } | null) => void
-  priority: boolean
+  aboveFold: boolean
   project: HomeProject
   register: (node: HTMLElement | null) => void
   selected: boolean
 }) {
   const [frameIndex, setFrameIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
+  const cardAspect = Math.max(1, project.width) / Math.max(1, project.height)
+  const [interaction, setInteraction] = useState<ScrubInteraction>(null)
+  const [loadedUrls, setLoadedUrls] = useState<Set<string>>(() => new Set())
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const titleStrokeRafRef = useRef<number | null>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const images = project.images
+  const frameUrls = useMemo(() => images.map((image) => image.url), [images])
+  const scrub = useScrubPreloader({
+    interaction,
+    targetRef: frameRef,
+    urls: frameUrls,
+  })
 
-  // Same stacked-frame pattern as index cards: every image keeps its own
-  // crop forever; scrubbing only crossfades between them.
+  const requestedFrameIndexes = useMemo(() => {
+    if (!scrub.shouldLoad || images.length === 0) return []
+    if (scrub.loadAllFrames) return images.map((_, index) => index)
+
+    const index = Math.min(Math.max(frameIndex, 0), images.length - 1)
+    return [index]
+  }, [frameIndex, images, scrub.loadAllFrames, scrub.shouldLoad])
+
+  // Keep only the cover in the initial DOM. A near card warms one frame; a
+  // hover-capable interaction can mount the full sequence when the network
+  // allows it. Every mounted frame is still lazy/low priority.
   const entries = [
     {
       url: project.coverUrl,
@@ -125,14 +151,17 @@ function ProjectCard({
       height: project.height,
       key: 'cover',
     },
-    ...images.map((frame, index) => ({
-      url: frame.url,
-      focal: frame.focalPoint,
-      doNotCrop: frame.doNotCrop,
-      width: frame.width,
-      height: frame.height,
-      key: `frame-${index}`,
-    })),
+    ...requestedFrameIndexes.map((index) => {
+      const frame = images[index]
+      return {
+        url: frame.url,
+        focal: frame.focalPoint,
+        doNotCrop: frame.doNotCrop,
+        width: frame.width,
+        height: frame.height,
+        key: `frame-${index}`,
+      }
+    }),
   ].filter((entry): entry is typeof entry & { url: string } => Boolean(entry.url))
 
   const deduped: typeof entries = []
@@ -145,6 +174,10 @@ function ProjectCard({
 
   const activeUrl = hovered ? (images[frameIndex]?.url ?? project.coverUrl) : project.coverUrl
   const activeIndex = Math.max(0, deduped.findIndex((entry) => entry.url === activeUrl))
+  const activeEntry = deduped[activeIndex]
+  const activeFrameReady = Boolean(
+    activeIndex > 0 && activeEntry && loadedUrls.has(activeEntry.url),
+  )
 
   useEffect(
     () => () => {
@@ -211,7 +244,7 @@ function ProjectCard({
       ref={register}
       style={
         {
-          '--card-aspect': '4 / 5',
+          '--card-aspect': cardAspect,
           '--drift-offset': `${project.driftOffset}px`,
           '--drift-width': project.driftWidth,
           '--drift-horizontal-offset': `${project.driftHorizontalOffset}%`,
@@ -222,15 +255,18 @@ function ProjectCard({
         <div className="portfolio-card__frame-shell">
           <div
             className="portfolio-card__frame"
+            ref={frameRef}
             onPointerEnter={(event) => {
+              setInteraction(event.pointerType === 'touch' ? 'touch' : 'hover')
               if (event.pointerType === 'touch') return
-               if (resetTimer.current) clearTimeout(resetTimer.current)
-               setHovered(true)
-               setFrameIndex(0)
+              if (resetTimer.current) clearTimeout(resetTimer.current)
+              setHovered(true)
+              setFrameIndex(0)
               animateTitleStroke(0.9)
               if (project.coverUrl) onAmbient(project.coverUrl)
             }}
             onPointerLeave={(event) => {
+              setInteraction(null)
               if (event.pointerType === 'touch') return
               setHovered(false)
               animateTitleStroke(0)
@@ -243,6 +279,12 @@ function ProjectCard({
                 : readMotionDuration('--motion-ui-duration', 180)
               resetTimer.current = setTimeout(() => setFrameIndex(0), resetDelay)
             }}
+            onPointerDown={(event) => {
+              if (event.pointerType === 'touch') {
+                setInteraction('touch')
+                setFrameIndex(0)
+              }
+            }}
             onPointerMove={move}
           >
             {deduped.map((entry, index) => (
@@ -250,14 +292,16 @@ function ProjectCard({
                 alt={project.coverAlt}
                 height={entry.height ?? project.height}
                 key={entry.key}
-                priority={priority && index === 0}
-                unoptimized
+                fetchPriority={index === 0 ? (aboveFold ? 'high' : 'auto') : 'low'}
+                loading={index === 0 && aboveFold ? 'eager' : 'lazy'}
                 sizes={
                   mode === 'columns'
                     ? '(max-width: 720px) 48vw, 22vw'
                     : mode === 'order'
                       ? '(max-width: 720px) 30vw, 280px'
-                      : '(max-width: 720px) 100vw, 38vw'
+                      : project.pairSlot
+                        ? '(max-width: 720px) 100vw, 50vw'
+                        : '100vw'
                 }
                 src={entry.url}
                 style={{
@@ -267,10 +311,42 @@ function ProjectCard({
                     entry.focal.x,
                     entry.focal.y,
                     entry.doNotCrop,
-                    4 / 5,
+                    cardAspect,
                   ),
-                  opacity: index === activeIndex ? 1 : 0,
+                  opacity: index === 0 || (index === activeIndex && activeFrameReady) ? 1 : 0,
                 }}
+                onLoad={
+                  index === 0
+                    ? undefined
+                    : (event) => {
+                        const image = event.currentTarget
+                        const markReady = () => {
+                          setLoadedUrls((current) => {
+                            if (current.has(entry.url)) return current
+                            const next = new Set(current)
+                            next.add(entry.url)
+                            return next
+                          })
+                        }
+                        if (typeof image.decode !== 'function') {
+                          markReady()
+                          return
+                        }
+                        void image.decode().then(markReady, (): void => undefined)
+                      }
+                }
+                onError={
+                  index === 0
+                    ? undefined
+                    : () => {
+                        setLoadedUrls((current) => {
+                          if (!current.has(entry.url)) return current
+                          const next = new Set(current)
+                          next.delete(entry.url)
+                          return next
+                        })
+                      }
+                }
                 width={entry.width ?? project.width}
               />
             ))}
@@ -334,8 +410,16 @@ export default function HomeGallery({
     }),
     [live.candidates, live.mediaById, live.placements],
   )
-  const displayProjects = previewMode ? (editorActive ? liveProjects : []) : projects
+  const displayProjects = useMemo(
+    () => (previewMode ? (editorActive ? liveProjects : []) : projects),
+    [editorActive, liveProjects, previewMode, projects],
+  )
   const [mode, setMode] = useState<LayoutMode>(initialMode)
+  useEffect(() => {
+    if (!editorActive) return
+    document.body.classList.add('vb-editing')
+    return () => document.body.classList.remove('vb-editing')
+  }, [editorActive])
   const [ambientLayers, setAmbientLayers] = useState<
     [string | null, string | null]
   >([null, null])
@@ -354,6 +438,7 @@ export default function HomeGallery({
   const cardsRef = useRef(new Map<string, HTMLElement>())
   const transitionRafRef = useRef<number | null>(null)
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const transitionCleanupRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const gridRef = useRef<HTMLElement>(null)
   const responsiveColumnCount = useResponsiveColumnCount(effectiveColumns)
   const activeColumnCount = Math.max(
@@ -447,6 +532,8 @@ export default function HomeGallery({
       if (ambientTimerRef.current) clearTimeout(ambientTimerRef.current)
       if (transitionRafRef.current) cancelAnimationFrame(transitionRafRef.current)
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current)
+      if (transitionCleanupRef.current) clearTimeout(transitionCleanupRef.current)
+      gridRef.current?.classList.remove('is-layout-transitioning')
     },
     [],
   )
@@ -461,7 +548,7 @@ export default function HomeGallery({
     ).matches
     const layoutDuration = reducedMotion
       ? 0
-      : readMotionDuration('--motion-layout-duration', 3000)
+      : readMotionDuration('--motion-layout-duration', 900)
     if (reducedMotion) {
       setMode(nextMode)
       return
@@ -472,10 +559,22 @@ export default function HomeGallery({
       clearTimeout(transitionTimerRef.current)
       transitionTimerRef.current = null
     }
+    if (transitionCleanupRef.current) {
+      clearTimeout(transitionCleanupRef.current)
+      transitionCleanupRef.current = null
+    }
 
     const items = displayProjects.flatMap((project) => {
       const renderId = project.renderId ?? String(project.id)
-      const card = cardsRef.current.get(renderId)
+      // Refs normally exist by the time the control is usable, but Chrome can
+      // accept a click during hydration before the callback ref has registered.
+      // Fall back to the stable DOM identity so that early mode changes still
+      // receive the same FLIP animation.
+      const card =
+        cardsRef.current.get(renderId) ??
+        document.querySelector<HTMLElement>(
+          `[data-render-id="${CSS.escape(renderId)}"]`,
+        )
       if (!card) return []
       const frame = card.querySelector<HTMLElement>('.portfolio-card__frame')
       const cardRect = card.getBoundingClientRect()
@@ -485,12 +584,14 @@ export default function HomeGallery({
           key: renderId,
           card,
           first: {
-            left: cardRect.left + window.scrollX,
-            top: cardRect.top + window.scrollY,
+            left: cardRect.left,
+            top: cardRect.top,
+            width: cardRect.width,
+            height: cardRect.height,
             frame: frameRect
               ? {
-                  left: frameRect.left + window.scrollX,
-                  top: frameRect.top + window.scrollY,
+                  left: frameRect.left,
+                  top: frameRect.top,
                   width: frameRect.width,
                   height: frameRect.height,
                 }
@@ -499,6 +600,16 @@ export default function HomeGallery({
         },
       ]
     })
+    const anchorEntry = shouldAnchorLayoutTransition(window.scrollY, window.innerHeight)
+      ? selectViewportAnchor(
+          items,
+          (item) => item.first.frame ?? item.first,
+          window.innerHeight,
+        )
+      : null
+    const anchorViewportTop = anchorEntry
+      ? (anchorEntry.first.frame ?? anchorEntry.first).top
+      : null
 
     // Freeze the current compositor matrix before React changes the layout.
     // Disabling transition without first reading the computed matrix would
@@ -506,11 +617,12 @@ export default function HomeGallery({
     for (const { card } of items) {
       const currentTransform = window.getComputedStyle(card).transform
       card.style.transition = 'none'
-      card.style.willChange = 'transform'
       card.style.transform = currentTransform === 'none' ? 'none' : currentTransform
     }
 
     flushSync(() => setMode(nextMode))
+    const grid = gridRef.current
+    grid?.classList.add('is-layout-transitioning')
 
     // The Columns lane wrappers can replace the card's parent. Rebind each
     // captured entry by its stable render ID before measuring its Last frame.
@@ -521,8 +633,24 @@ export default function HomeGallery({
       card.style.transition = 'none'
       card.style.transform = 'none'
       card.style.transformOrigin = '0px 0px'
+      card.style.willChange = ''
+      card.style.zIndex = ''
     }
-    void document.querySelector<HTMLElement>('.portfolio-grid')?.offsetWidth
+    void grid?.offsetWidth
+
+    if (anchorEntry && anchorViewportTop !== null) {
+      const anchorCard = cardsRef.current.get(anchorEntry.key) ?? anchorEntry.card
+      const anchorFrame = anchorCard.querySelector<HTMLElement>('.portfolio-card__frame')
+      const anchorRect = (anchorFrame ?? anchorCard).getBoundingClientRect()
+      const nextScrollY = calculateAnchoredScroll({
+        anchorViewportTop,
+        scrollHeight: document.documentElement.scrollHeight,
+        targetDocumentTop: anchorRect.top + window.scrollY,
+        viewportHeight: window.innerHeight,
+      })
+      window.scrollTo({ behavior: 'auto', left: window.scrollX, top: nextScrollY })
+      void document.documentElement.offsetWidth
+    }
 
     const flipStates = new Map<
       HTMLElement,
@@ -535,17 +663,24 @@ export default function HomeGallery({
       const frameRect = frame?.getBoundingClientRect()
       if (!cardRect.width || !cardRect.height) return
 
+      const firstVisual = first.frame ?? first
+      const lastVisual = frameRect ?? cardRect
+      if (
+        !isNearViewport(firstVisual, window.innerHeight) &&
+        !isNearViewport(lastVisual, window.innerHeight)
+      ) return
+
       let originX = 0
       let originY = 0
-      let dx = first.left - (cardRect.left + window.scrollX)
-      let dy = first.top - (cardRect.top + window.scrollY)
+      let dx = first.left - cardRect.left
+      let dy = first.top - cardRect.top
       let scale = 1
 
       if (first.frame && frameRect?.width) {
-        const frameLeft = frameRect.left + window.scrollX
-        const frameTop = frameRect.top + window.scrollY
-        originX = frameLeft - (cardRect.left + window.scrollX)
-        originY = frameTop - (cardRect.top + window.scrollY)
+        const frameLeft = frameRect.left
+        const frameTop = frameRect.top
+        originX = frameLeft - cardRect.left
+        originY = frameTop - cardRect.top
         dx = first.frame.left - frameLeft
         dy = first.frame.top - frameTop
         scale = Math.min(
@@ -562,7 +697,7 @@ export default function HomeGallery({
       flipStates.set(card, { dx, dy, scale, frame: first.frame })
     })
 
-    void document.querySelector<HTMLElement>('.portfolio-grid')?.offsetWidth
+    void grid?.offsetWidth
 
     // Correct against the browser's actual transformed frame. Under load,
     // font/image decoding can change a fractional layout measurement between
@@ -576,8 +711,8 @@ export default function HomeGallery({
       const actual = frame.getBoundingClientRect()
       if (!actual.width || !actual.height) continue
 
-      const targetLeft = state.frame.left - window.scrollX
-      const targetTop = state.frame.top - window.scrollY
+      const targetLeft = state.frame.left
+      const targetTop = state.frame.top
       const correctionX = targetLeft - actual.left
       const correctionY = targetTop - actual.top
       const correctionScale = Math.min(
@@ -594,7 +729,7 @@ export default function HomeGallery({
       }
     }
 
-    void document.querySelector<HTMLElement>('.portfolio-grid')?.offsetWidth
+    void grid?.offsetWidth
 
     transitionRafRef.current = requestAnimationFrame(() => {
       transitionRafRef.current = requestAnimationFrame(() => {
@@ -604,7 +739,8 @@ export default function HomeGallery({
         // animation frame while the click event is still settling.
         transitionTimerRef.current = setTimeout(() => {
           transitionTimerRef.current = null
-          for (const { card } of items) {
+          const animatedCards = Array.from(flipStates.keys())
+          for (const card of animatedCards) {
             card.style.transition =
               `transform ${layoutDuration}ms cubic-bezier(0.25, 0.1, 0.25, 1)`
             // Keep an explicit identity transform at rest. Switching from the
@@ -612,6 +748,14 @@ export default function HomeGallery({
             // on the last frame, which caused a visible position/sharpness click.
             card.style.transform = 'translate3d(0, 0, 0) scale(1)'
           }
+          transitionCleanupRef.current = setTimeout(() => {
+            transitionCleanupRef.current = null
+            for (const card of animatedCards) {
+              card.style.willChange = ''
+              card.style.zIndex = ''
+            }
+            grid?.classList.remove('is-layout-transitioning')
+          }, layoutDuration > 0 ? layoutDuration + 100 : 0)
         }, layoutDuration > 0 ? 48 : 0)
       })
     })
@@ -630,7 +774,7 @@ export default function HomeGallery({
             className={`ambient-background${activeAmbient === index && url ? ' is-visible' : ''}`}
             key={index}
           >
-            {url ? <Image alt="" fill sizes="100vw" src={url} unoptimized /> : null}
+            {url ? <Image alt="" fill loading="lazy" sizes="100vw" src={url} /> : null}
           </div>
         ))}
       </div>
@@ -664,7 +808,7 @@ export default function HomeGallery({
               mode={mode}
               onAmbient={showAmbient}
               onPointerTitle={setPointerTitle}
-              priority={index < 2}
+              aboveFold={index < 2}
               project={project}
               register={(node) => {
                 const renderId = project.renderId ?? String(project.id)
@@ -674,7 +818,11 @@ export default function HomeGallery({
               selected={live.selectedId === String(project.placementId ?? project.id)}
             />
           ))
-          const balancedColumns = splitIntoBalancedColumns(renderedProjects, activeColumnCount)
+          const balancedColumns = splitIntoBalancedColumns(
+            renderedProjects.map((node, index) => ({ node, project: displayProjects[index] })),
+            activeColumnCount,
+            ({ project }) => Math.max(1, project.height) / Math.max(1, project.width),
+          ).map((column) => column.map(({ node }) => node))
 
           if (mode === 'drift' && (savedLayout || editorActive)) {
             return (

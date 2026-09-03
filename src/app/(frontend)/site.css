@@ -8,6 +8,11 @@
   --site-pill-padding-inline: 11px;
   --site-pill-blur: 28px;
   --site-pill-saturation: 150%;
+  /* Keep the soft ambient treatment while bounding the pixels each blur has
+     to sample. These values are intentionally shared by the two full-window
+     backgrounds and translucent overlays so they do not drift apart. */
+  --ambient-background-blur: 180px;
+  --overlay-blur: 96px;
   /* Site-wide motion values are replaced by the server-rendered Admin
      settings in the frontend layout. These defaults keep isolated renders
      and older records backwards-compatible. */
@@ -15,7 +20,7 @@
   --motion-hover-duration: 1000ms;
   --motion-dissolve-duration: 1000ms;
   --motion-ambient-dissolve-duration: 6000ms;
-  --motion-layout-duration: 3000ms;
+  --motion-layout-duration: 900ms;
   font-size: 115.65%;
 }
 
@@ -28,6 +33,7 @@ html {
   background: var(--paper);
   scroll-behavior: auto;
   scrollbar-gutter: stable;
+  overflow-anchor: none;
 }
 
 body {
@@ -79,7 +85,7 @@ main {
   z-index: 1000;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: start;
+  align-items: baseline;
   padding: 0.6rem 1.2rem 0;
   color: var(--ink);
   pointer-events: none;
@@ -220,7 +226,6 @@ body:has(.project-page__background) .site-header {
   transform: scale(0.9615384615);
   transform-origin: center;
   transition: transform var(--motion-hover-duration) ease;
-  will-change: transform;
 }
 
 .portfolio-card__frame img {
@@ -236,7 +241,7 @@ body:has(.project-page__background) .site-header {
   object-fit: cover;
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
-  will-change: transform;
+  pointer-events: none;
 }
 
 .portfolio-card.is-hovered .portfolio-card__frame {
@@ -316,6 +321,20 @@ body.has-ambient-background .portfolio-card__title {
   padding: 98px clamp(64px, 8vw, 140px) 24px;
 }
 
+.portfolio-grid.is-layout-transitioning,
+.project-gallery.is-layout-transitioning,
+.projects-index__grid.is-layout-transitioning {
+  overflow: clip;
+}
+
+.portfolio-grid.is-layout-transitioning .portfolio-card,
+.project-gallery.is-layout-transitioning .project-gallery__item,
+.projects-index__grid.is-layout-transitioning .projects-index__card,
+.projects-index__grid.is-layout-transitioning .sequence-row {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
 /* Structured layouts use the viewport's content box directly so every flex
  * line and every Columns lane has equal outer gutters. Drift keeps its
  * intentionally oversized/freeform surface above. */
@@ -330,11 +349,23 @@ body.has-ambient-background .portfolio-card__title {
 }
 
 .portfolio-grid--order .portfolio-card {
-  width: calc(
+  width: auto;
+  flex-grow: var(--card-aspect);
+  flex-shrink: 1;
+  flex-basis: calc(
     var(--layout-order-height, var(--home-order-height, 220px)) * var(--card-aspect)
   );
-  flex: 0 0 auto;
   margin: 0;
+}
+
+.portfolio-grid--order::after,
+.project-gallery--order::after,
+.projects-index__grid--order::after {
+  width: 0;
+  height: 0;
+  min-width: 0;
+  flex: 999 1 0;
+  content: '';
 }
 
 .portfolio-grid--order .portfolio-card::after,
@@ -345,19 +376,32 @@ body.has-ambient-background .portfolio-card__title {
 }
 
 .portfolio-grid--order .portfolio-card__frame-shell {
-  height: var(--layout-order-height, var(--home-order-height, 220px));
-  aspect-ratio: auto;
+  height: auto;
+  aspect-ratio: var(--card-aspect);
 }
 
 .project-gallery--order .project-gallery__item {
-  width: calc(
+  width: auto;
+  flex-grow: var(--gallery-item-aspect);
+  flex-shrink: 1;
+  flex-basis: calc(
     var(--layout-order-height, var(--gallery-order-height, 220px)) * var(--gallery-item-aspect)
   );
-  flex: 0 0 auto;
 }
 
 .project-gallery--order {
   gap: var(--gallery-item-gap, 32px);
+}
+
+/* Keep long, already-structured card lists cheap while scrolling. The
+ * intrinsic block sizes prevent skipped cards from collapsing the layout, and
+ * `auto` lets the browser remember the measured size after the first reveal. */
+.portfolio-grid--columns .portfolio-card,
+.portfolio-grid--order .portfolio-card,
+.projects-index__grid--columns .projects-index__card,
+.projects-index__grid--order .projects-index__card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
 }
 
 .pointer-title {
@@ -394,11 +438,14 @@ body.has-ambient-background .portfolio-card__title {
 .ambient-backgrounds {
   z-index: 1;
   overflow: hidden;
+  contain: paint;
+  isolation: isolate;
 }
 
 .ambient-background {
   opacity: 0;
   overflow: hidden;
+  contain: paint;
   transition: opacity var(--motion-ambient-dissolve-duration) ease;
 }
 
@@ -412,7 +459,7 @@ body.has-ambient-background .portfolio-card__title {
   width: 150% !important;
   height: 150% !important;
   object-fit: cover;
-  filter: blur(300px);
+  filter: blur(var(--ambient-background-blur));
 }
 
 /* Layout pill */
@@ -422,6 +469,7 @@ body.has-ambient-background .portfolio-card__title {
   bottom: 24px;
   z-index: 1400;
   transform: translateX(-50%);
+  transition: opacity var(--motion-ui-duration) ease;
 }
 
 .layout-toggle-group {
@@ -516,8 +564,10 @@ body:has(.project-page__background) .layout-toggle-group {
   overflow: auto;
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(160px) saturate(190%);
-  backdrop-filter: blur(160px) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--overlay-blur)) saturate(190%);
+  backdrop-filter: blur(var(--overlay-blur)) saturate(190%);
+  contain: paint;
+  isolation: isolate;
   opacity: 0;
   transform: translateY(14px) scale(0.985);
   transition: opacity var(--motion-dissolve-duration) ease,
@@ -669,6 +719,21 @@ body:has(.project-page__background) .layout-toggle-group {
   text-underline-offset: 0.12em;
 }
 
+.public-page__gallery {
+  width: calc(100% + 2 * clamp(2rem, 4vw, 4rem));
+  margin-top: clamp(3rem, 8vw, 8rem);
+  margin-inline: calc(-1 * clamp(2rem, 4vw, 4rem));
+}
+
+.public-page--portfolio {
+  padding: 0;
+}
+
+.public-page--portfolio .public-page__gallery {
+  width: 100%;
+  margin: 0;
+}
+
 /* Project galleries */
 .project-page {
   position: relative;
@@ -685,6 +750,8 @@ body:has(.project-page__background) .layout-toggle-group {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: paint;
+  isolation: isolate;
 }
 
 .project-page__background img {
@@ -693,12 +760,18 @@ body:has(.project-page__background) .layout-toggle-group {
   width: 150% !important;
   height: 150% !important;
   object-fit: cover;
-  filter: blur(300px);
+  filter: blur(var(--ambient-background-blur));
 }
 
 .project-page > *:not(.project-page__background) {
   position: relative;
   z-index: 1;
+}
+
+.project-page__videos {
+  box-sizing: border-box;
+  width: min(100%, 100vw);
+  padding-inline: clamp(12px, 4vw, 64px);
 }
 
 .project-gallery-shell {
@@ -719,22 +792,74 @@ body:has(.project-page__background) .layout-toggle-group {
   margin: 0;
 }
 
+.project-gallery__caption {
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+/* Galleries can contain hundreds of media nodes. Only the currently visible
+ * cards/rows need layout and paint work; the remembered intrinsic size keeps
+ * scroll geometry stable after a card has been visited. */
+.project-gallery--columns .project-gallery__item,
+.project-gallery--order .project-gallery__item,
+.project-gallery--drift.is-sequence .sequence-row,
+.portfolio-grid--drift .portfolio-grid__sequence .sequence-row,
+.projects-index__grid--sequence .sequence-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+/* Visual-editor measurement and drag interactions need every node laid out. */
+.project-page--editor .project-gallery__item,
+.project-page--editor .sequence-row,
+.vb-editing .portfolio-card,
+.vb-editing .projects-index__card,
+.vb-editing .project-gallery__item,
+.vb-editing .sequence-row {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
 /* Keep the index and project-page Columns/Order surfaces on the same spacing grid. */
 .project-gallery--columns,
 .project-gallery--order {
   padding: 98px clamp(64px, 8vw, 140px) 24px;
 }
 
+/* Standalone Page galleries break out to the normal full-width gallery
+ * surface. Portfolio has no heading above it, so every mode reserves the
+ * same header clearance. Other Pages keep their editorial title/body rhythm. */
+.public-page--portfolio .project-gallery {
+  padding-top: 98px;
+}
+
+.public-page:not(.public-page--portfolio) .project-gallery {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .project-gallery-shell.is-lightbox-open > .project-gallery {
   opacity: 0;
 }
 
+.project-gallery-shell.is-lightbox-open > .layout-control,
+body:has(.gallery-lightbox) .collection-link {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .project-gallery--drift {
+  --gallery-edge-gutter: clamp(12px, 4vw, 64px);
+
   display: flex;
+  box-sizing: border-box;
+  width: min(100%, 100vw);
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: center;
   gap: var(--gallery-item-gap, var(--gallery-gap, 32px));
+  padding-inline: var(--gallery-edge-gutter);
 }
 
 .project-gallery--drift .project-gallery__item {
@@ -878,9 +1003,10 @@ body:has(.project-page__background) .layout-toggle-group {
   z-index: 0;
   opacity: 0;
   background: rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(160px) saturate(100%);
-  backdrop-filter: blur(160px) saturate(100%);
-  will-change: opacity;
+  -webkit-backdrop-filter: blur(var(--overlay-blur)) saturate(100%);
+  backdrop-filter: blur(var(--overlay-blur)) saturate(100%);
+  contain: paint;
+  isolation: isolate;
 }
 
 .gallery-lightbox.is-open .gallery-lightbox__backdrop {
@@ -953,13 +1079,20 @@ body:has(.project-page__background) .layout-toggle-group {
 .gallery-lightbox__close {
   top: 4.8rem;
   right: 1.6rem;
+  border-color: rgba(17, 17, 17, 0.55);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
   font-size: 2rem;
 }
 
-.gallery-lightbox__close:hover,
 .gallery-lightbox__nav:hover {
   border-color: rgba(255, 255, 255, 0.95);
   background: rgba(255, 255, 255, 0.16);
+}
+
+.gallery-lightbox__close:hover {
+  border-color: rgba(17, 17, 17, 0.85);
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .gallery-lightbox__close:focus-visible,
@@ -1058,14 +1191,36 @@ body:has(.category-index__background) .site-header {
 }
 
 .projects-index__grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3rem 2rem;
 }
 
+/* Drift must remain a freeform composition even before a CMS sequence has
+   been saved. The old fallback was the same three-column grid as Columns. */
+.projects-index__grid--drift:not(.projects-index__grid--sequence) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(52px, 8vh, 104px) clamp(28px, 4vw, 72px);
+  padding: 1rem clamp(12px, 3vw, 48px) 5rem;
+}
+
+.projects-index__grid--drift:not(.projects-index__grid--sequence) .projects-index__card {
+  position: relative;
+  top: calc(var(--project-drift-offset, 0) * 1px);
+  left: calc(var(--project-drift-x, 0) * 1%);
+  width: calc(var(--project-drift-width, 32) * 1%);
+  flex: 0 0 calc(var(--project-drift-width, 32) * 1%);
+}
+
 .projects-index__grid--columns {
   display: block;
   columns: 4;
+  column-fill: balance;
   column-gap: clamp(20px, 3vw, 44px);
 }
 
@@ -1085,13 +1240,15 @@ body:has(.category-index__background) .site-header {
 }
 
 .projects-index__grid--order .projects-index__card {
-  width: 176px;
-  flex: 0 0 176px;
+  width: auto;
+  flex-grow: var(--project-card-aspect, 1);
+  flex-shrink: 1;
+  flex-basis: calc(220px * var(--project-card-aspect, 1));
 }
 
 .projects-index__grid--order .projects-index__frame {
-  height: 220px;
-  aspect-ratio: auto !important;
+  height: auto;
+  aspect-ratio: var(--project-card-aspect, 1) !important;
 }
 
 .projects-index__grid--columns .projects-index__card h2,
@@ -1119,9 +1276,16 @@ body:has(.category-index__background) .site-header {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  /* No per-image transforms or transitions: scrubbing is pure opacity, so
-     one frame's grow can never animate or disturb the others. */
+  /* A fractional frame width can expose a one-pixel compositor seam at an
+     image edge. Cover images overscan imperceptibly; intentional contain-fit
+     images remain exact and may show their designed letterbox space. */
   transition: none;
+  transform: scale(1.003);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.projects-index__frame img[data-fit='contain'] {
   transform: none;
 }
 
@@ -1130,7 +1294,6 @@ body:has(.category-index__background) .site-header {
 .projects-index__frame {
   transition: transform var(--motion-hover-duration) ease;
   transform-origin: center;
-  will-change: transform;
 }
 
 .projects-index__card.is-hovered .projects-index__frame {
@@ -1142,6 +1305,25 @@ body:has(.category-index__background) .site-header {
   font-size: 1.7rem;
   font-weight: 400;
   line-height: 1.15;
+  text-align: center;
+  transition:
+    opacity var(--motion-hover-duration) ease,
+    transform var(--motion-hover-duration) ease,
+    color var(--motion-ui-duration) ease;
+}
+
+.projects-index__grid--drift .projects-index__card h2 {
+  opacity: 0;
+  transform: translateY(3px);
+}
+
+.projects-index__grid--drift .projects-index__card.is-hovered h2 {
+  opacity: 1;
+  transform: none;
+}
+
+body.has-ambient-background .projects-index__card h2 {
+  color: #fff;
 }
 
 /* Moodboard / saved-image collection */
@@ -1665,6 +1847,21 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
   }
 }
 
+@media (min-width: 721px) and (max-width: 900px) and (max-height: 500px) {
+  .site-header {
+    column-gap: 16px;
+  }
+
+  .site-header a,
+  .site-header span {
+    font-size: 1.45rem;
+  }
+
+  .site-header__logo {
+    font-size: 2rem !important;
+  }
+}
+
 @media (max-width: 720px) {
   :root {
     font-size: 100%;
@@ -1683,7 +1880,9 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
 
   .site-header__logo {
     position: fixed;
-    top: 0.35rem;
+    /* The logo is larger than the menu copy; this two-pixel optical offset
+       keeps their visible text baselines aligned at the mobile breakpoint. */
+    top: calc(0.35rem + 2px);
     left: 50%;
     transform: translateX(-50%);
     font-size: 1.45rem !important;
@@ -1713,10 +1912,14 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
 
   .portfolio-grid--drift {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 64px;
+    /* Flat legacy Drift cards have one direct child per project, so the
+       mobile surface can foreground the first project and keep the rest
+       compact without changing the saved sequence DOM. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 40px;
     width: 100%;
-    padding: 130px 0 120px;
+    padding: 130px 12px 120px;
   }
 
   .portfolio-grid--drift .portfolio-card {
@@ -1724,6 +1927,23 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
     left: 0;
     width: 100%;
     padding: 0;
+  }
+
+  .portfolio-grid--drift > .portfolio-grid__sequence {
+    grid-column: 1 / -1;
+  }
+
+  .portfolio-grid--drift > .portfolio-card {
+    width: auto;
+  }
+
+  .portfolio-grid--drift > .portfolio-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .portfolio-grid--drift > .portfolio-card:not(:first-child) .portfolio-card__title {
+    margin-top: 0.65rem;
+    font-size: 1rem;
   }
 
   .portfolio-grid--drift .portfolio-card::after {
@@ -1755,10 +1975,12 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
 
   .portfolio-grid--order .portfolio-card {
     width: min(calc(var(--home-row-height-mobile) * var(--card-aspect)), 100%);
+    flex: 0 1 auto;
   }
 
   .portfolio-grid--order .portfolio-card__frame-shell {
     height: var(--home-row-height-mobile);
+    aspect-ratio: auto;
   }
 
   .portfolio-grid {
@@ -1790,8 +2012,7 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
     margin: 0;
   }
 
-  .pointer-title,
-  .ambient-backgrounds {
+  .pointer-title {
     display: none;
   }
 
@@ -1898,6 +2119,19 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
     font-size: 1.25rem;
   }
 
+  .public-page__gallery {
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+  }
+
+  .public-page--portfolio {
+    padding: 0;
+  }
+
+  .public-page--portfolio .project-gallery {
+    padding-top: 130px;
+  }
+
   .project-page {
     width: 100%;
     margin: 0;
@@ -1913,12 +2147,32 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
   .project-gallery--columns .project-gallery__item {
     width: 100%;
     left: 0;
+    top: 0;
     margin-left: 0;
   }
 
   .project-gallery--order .project-gallery__item {
     left: 0;
+    max-width: calc(100vw - 24px);
+    flex: 0 1 auto;
     margin-left: 0;
+  }
+
+  .projects-index__grid--order .projects-index__card {
+    width: min(calc(220px * var(--project-card-aspect, 1)), calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    flex: 0 1 auto;
+  }
+
+  .projects-index__grid--order .projects-index__frame {
+    height: 220px;
+    aspect-ratio: auto !important;
+  }
+
+  .portfolio-grid--order::after,
+  .project-gallery--order::after,
+  .projects-index__grid--order::after {
+    display: none;
   }
 
   .project-gallery--columns {
@@ -1977,6 +2231,37 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
   .projects-index__grid {
     grid-template-columns: 1fr;
     gap: 3rem;
+  }
+
+  .projects-index__grid--drift:not(.projects-index__grid--sequence) {
+    /* The unsaved/fallback index is also a flat list, so it can use the same
+       one-up lead followed by a dense two-column rhythm. */
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 12px;
+    padding: 1rem 12px 5rem;
+  }
+
+  .projects-index__grid--drift:not(.projects-index__grid--sequence) .projects-index__card {
+    top: 0;
+    left: 0;
+    width: auto;
+    flex: none;
+  }
+
+  .projects-index__grid--drift:not(.projects-index__grid--sequence) > .projects-index__card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .projects-index__grid--drift:not(.projects-index__grid--sequence) .projects-index__card h2 {
+    margin-top: 0.65rem;
+    font-size: 1rem;
+    opacity: 1;
+    transform: none;
+  }
+
+  .projects-index__grid--drift:not(.projects-index__grid--sequence) > .projects-index__card:first-child h2 {
+    font-size: 1.35rem;
   }
 
   .projects-index__grid--columns {
@@ -2140,17 +2425,53 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
   left: 0;
   top: 0;
   margin: 0;
-  width: min(100%, calc(var(--seq-scale, 1) * 100%));
+  width: min(
+    100%,
+    calc(var(--seq-scale, 1) * 100%),
+    calc(85svh * var(--gallery-item-aspect, 1))
+  );
 }
 
 @media (max-width: 720px) {
+  /* Flatten the saved homepage sequence into the same mobile rhythm as the
+     fallback Drift list: one featured lead, then compact two-up cards. The
+     desktop/CMS sequence remains untouched. */
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 12px;
+  }
+
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence .sequence-row,
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence .sequence-row__zone {
+    display: contents;
+  }
+
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence .portfolio-card {
+    width: 100%;
+  }
+
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence > .sequence-row:first-child > .sequence-row__zone:first-child > .portfolio-card {
+    grid-column: 1 / -1;
+  }
+
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence .portfolio-card__title {
+    margin-top: 0.65rem;
+    font-size: 1rem;
+  }
+
+  body:not(.vb-editing) .portfolio-grid--drift .portfolio-grid__sequence > .sequence-row:first-child > .sequence-row__zone:first-child > .portfolio-card .portfolio-card__title {
+    font-size: 1.55rem;
+  }
+
   .sequence-row--pair,
   .project-gallery--drift.is-sequence .sequence-row--pair {
     /* Mobile: pairs stack full-width; desktop scale never generates
-       arbitrary mobile offsets or sizes. */
+       arbitrary mobile offsets or sizes. The same responsive gutter separates
+       the stacked images and keeps their rhythm aligned with the page edges. */
     flex-direction: column;
     align-items: stretch;
-    row-gap: clamp(32px, 6vw, 56px);
+    gap: var(--gallery-edge-gutter, clamp(12px, 4vw, 32px));
   }
 
   .sequence-row--pair > .sequence-row__zone {
@@ -2160,6 +2481,14 @@ body:has(.project-page__background) .collection-link:focus-visible .collection-l
   .sequence-row__zone > *,
   .project-gallery--drift.is-sequence .sequence-row--single .sequence-row__zone > .project-gallery__item {
     width: 100%;
+  }
+
+  .project-gallery--drift.is-sequence .sequence-row--single .sequence-row__zone > .project-gallery__item {
+    width: min(
+      100%,
+      calc(var(--seq-scale, 1) * 100%),
+      calc(85svh * var(--gallery-item-aspect, 1))
+    );
   }
 }
 

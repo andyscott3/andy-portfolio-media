@@ -312,6 +312,8 @@ export default function CollectionPage() {
           {normalizePlacementStack(placements).map((placement, index) => {
             const asset = assetMap.get(placement.assetId)
             if (!asset) return null
+            const boardImageWidth = Math.max(1, placement.width / BOARD_WIDTH * 100)
+            const boardImageMaxWidth = Math.max(1, placement.width / BOARD_WIDTH * 1500)
             return (
               <div
                 aria-label={`Move ${asset.alt} on moodboard`}
@@ -338,7 +340,15 @@ export default function CollectionPage() {
                 }}
                 tabIndex={0}
               >
-                <Image alt={asset.alt} draggable={false} fill priority={index === 0} sizes="(max-width: 720px) 70vw, 40vw" src={asset.url} unoptimized />
+                <Image
+                  alt={asset.alt}
+                  draggable={false}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  fill
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  sizes={`min(${boardImageWidth.toFixed(2)}vw, ${Math.ceil(boardImageMaxWidth)}px)`}
+                  src={asset.url}
+                />
                 {selectedId === placement.id ? (
                   <>
                     <button
@@ -495,6 +505,7 @@ export default function CollectionPage() {
               {document.assets.map((asset, index) => {
                 const onBoard = placements.some((placement) => placement.assetId === asset.mediaId)
                 const aspect = Math.max(asset.width, 1) / Math.max(asset.height, 1)
+                const trayImageWidth = Math.max(132, Math.ceil(210 * aspect))
                 return (
                   <article
                     className={`moodboard-tray__item${onBoard ? ' is-on-board' : ''}`}
@@ -505,7 +516,7 @@ export default function CollectionPage() {
                     style={{ '--moodboard-tray-aspect': String(aspect) } as CSSProperties}
                   >
                     <div className="moodboard-tray__image">
-                      <Image alt={asset.alt} fill sizes="(max-width: 720px) 60vw, 20vw" src={asset.url} unoptimized />
+                      <Image alt={asset.alt} fill loading="lazy" sizes={`${trayImageWidth}px`} src={asset.url} />
                       <div className="moodboard-tray__controls">
                         <button
                           aria-label={onBoard ? `Remove ${asset.alt} from moodboard` : `Add ${asset.alt} to moodboard`}

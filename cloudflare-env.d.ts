@@ -5,6 +5,7 @@ declare namespace Cloudflare {
   interface Env {
     R2: R2Bucket
     D1: D1Database
+    IMAGES: ImagesBinding
     ASSETS: Fetcher
   }
 }

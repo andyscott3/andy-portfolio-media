@@ -1,6 +1,7 @@
 import HomeGallery from '@/components/home-gallery'
 import { CardLayoutPreviewProvider } from '@/components/card-layout-preview'
 import { getMediaDimensions, getMediaUrl } from '@/lib/media'
+import { getSiteSettings } from '@/lib/metadata'
 import { getPayloadClient } from '@/lib/payload'
 import { getProjectPrimaryMedia, getProjectScrubFrames } from '@/lib/project-media'
 import { mediaFocal } from '@/lib/index-focal'
@@ -11,8 +12,6 @@ import {
   applyDevelopmentPreviewCovers,
   developmentRenderId,
 } from '@/lib/development-preview'
-
-export const dynamic = 'force-dynamic'
 
 // Payload's default find limit is 10. Keep this explicit and in line with
 // the public Projects index so additional eligible homepage projects are not
@@ -48,15 +47,28 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const payload = await getPayloadClient()
 
   const [settingsResult, projectsResult, layoutResult] = await Promise.all([
-    payload.findGlobal({
-      slug: 'site-settings',
-      depth: 1,
-    }),
+    // The root layout and metadata use the same request-scoped helper. This
+    // avoids a second Site Settings/D1 read during a normal page render.
+    getSiteSettings(),
     payload.find({
       collection: 'projects',
       depth: 1,
       limit: HOMEPAGE_PROJECT_QUERY_LIMIT,
       sort: 'homepageOrder',
+      select: {
+        title: true,
+        slug: true,
+        homepagePresentation: {
+          driftWidth: true,
+          driftOffset: true,
+          driftHorizontalOffset: true,
+          driftOverrides: true,
+        },
+        coverImage: true,
+        gallery: { image: true },
+        scrubImages: { image: true },
+        homepageImages: { image: true },
+      },
       where: {
         status: { equals: 'published' },
         showOnHomepage: { equals: true },
@@ -65,6 +77,14 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
     payload.findGlobal({
       slug: 'homepage-layout',
       depth: 0,
+      select: {
+        placements: {
+          project: true,
+          pairSlot: true,
+          scale: true,
+          id: true,
+        },
+      },
     }),
   ])
 

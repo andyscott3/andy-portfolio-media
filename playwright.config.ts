@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      'node node_modules/tsx/dist/cli.mjs tests/helpers/e2e-fixtures.ts setup e2e && pnpm dev',
+      'cross-env CLOUDFLARE_LOCAL_ONLY=true CLOUDFLARE_LOCAL_PERSIST_PATH=.wrangler/e2e node node_modules/tsx/dist/cli.mjs tests/helpers/e2e-fixtures.ts setup e2e && pnpm dev:e2e',
     reuseExistingServer: true,
     url: 'http://localhost:3000',
   },

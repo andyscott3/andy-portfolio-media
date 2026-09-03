@@ -17,8 +17,6 @@ export const metadata: Metadata = {
   title: 'Projects',
 }
 
-export const dynamic = 'force-dynamic'
-
 type ProjectsPageProps = {
   searchParams?: Promise<{ visualPreview?: string | string[] }>
 }
@@ -44,11 +42,27 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps =
       depth: 1,
       limit: 100,
       sort: 'homepageOrder',
+      select: {
+        title: true,
+        slug: true,
+        coverImage: true,
+        gallery: { image: true },
+        scrubImages: { image: true },
+        homepageImages: { image: true },
+      },
       where: { status: { equals: 'published' } },
     }),
     payload.findGlobal({
       slug: 'projects-index-layout',
       depth: 0,
+      select: {
+        placements: {
+          project: true,
+          pairSlot: true,
+          scale: true,
+          id: true,
+        },
+      },
     }),
   ])
 

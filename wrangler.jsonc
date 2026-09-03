@@ -15,6 +15,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
+  // OpenNext's image route uses this binding for Cloudflare Images
+  // transformations. The binding is intentionally resource-free here; it
+  // uses the account's Images Transformations service at runtime.
+  "images": {
+    "binding": "IMAGES",
+  },
   "d1_databases": [
     {
       "binding": "D1",

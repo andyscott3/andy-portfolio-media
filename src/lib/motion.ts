@@ -11,7 +11,7 @@ export const DEFAULT_MOTION_SETTINGS = {
   hoverDuration: 1000,
   dissolveDuration: 1000,
   ambientDissolveDuration: 6000,
-  layoutDuration: 3000,
+  layoutDuration: 900,
 } as const
 
 export type MotionSettings = {
@@ -29,7 +29,7 @@ const RANGES: Record<keyof MotionSettings, { min: number; max: number }> = {
   hoverDuration: { min: 0, max: 5000 },
   dissolveDuration: { min: 0, max: 5000 },
   ambientDissolveDuration: { min: 0, max: 20000 },
-  layoutDuration: { min: 0, max: 10000 },
+  layoutDuration: { min: 0, max: 900 },
 }
 
 function clamp(value: unknown, fallback: number, min: number, max: number) {

@@ -8,10 +8,20 @@ import { flushSync } from 'react-dom'
 import { getStoredLayoutMode, layoutModeLabel, storeLayoutMode } from '@/lib/layout-mode'
 import type { LayoutMode } from '@/lib/layout-mode'
 import { readMotionDuration } from '@/lib/motion'
-import { clampScale, type PairSlot } from '@/lib/visual-sequence'
+import {
+  clampScale,
+  deriveDefaultDriftSequence,
+  type PairSlot,
+} from '@/lib/visual-sequence'
 import { useCollection } from '@/components/collection-provider'
 import { useResponsiveColumnCount } from '@/components/responsive-layout-columns'
 import { splitIntoBalancedColumns } from '@/lib/layout-columns'
+import {
+  calculateAnchoredScroll,
+  isNearViewport,
+  selectViewportAnchor,
+  shouldAnchorLayoutTransition,
+} from '@/lib/layout-transition'
 import SequenceGrid from '@/components/sequence-grid'
 
 export type ProjectGalleryItem = {
@@ -56,6 +66,40 @@ type ProjectFlipState = {
   dy: number
   scale: number
   media: GalleryFrame
+}
+
+function getProjectImageSizes(
+  mode: LayoutMode,
+  activeColumnCount: number,
+  item: ProjectGalleryItem,
+  gap: number,
+  orderItemHeight: number,
+): string {
+  const safeGap = Math.max(0, gap)
+  const safeColumns = Math.max(1, Math.round(activeColumnCount))
+  const aspect = Math.max(item.width, 1) / Math.max(item.height, 1)
+
+  if (mode === 'order') {
+    // Order fixes each item's rendered height, so its intrinsic aspect ratio
+    // gives us a stable pixel width for the responsive image source.
+    const desktopWidth = `${Math.max(1, Math.ceil(Math.max(1, orderItemHeight) * aspect))}px`
+    return `(max-width: 720px) min(${desktopWidth}, calc(100vw - 24px)), ${desktopWidth}`
+  }
+
+  if (mode === 'columns') {
+    const mobileColumns = Math.min(safeColumns, 2)
+    const mobileGap = Math.min(safeGap, 16)
+    const mobileWidth = `calc((100vw - 24px - ${Math.ceil(mobileGap)}px) / ${mobileColumns})`
+    const tabletWidth = `calc((100vw - 64px - ${Math.ceil(safeGap * Math.max(safeColumns - 1, 0))}px) / ${safeColumns})`
+    const desktopWidth = `calc((100vw - 2 * clamp(64px, 8vw, 140px) - ${Math.ceil(safeGap * Math.max(safeColumns - 1, 0))}px) / ${safeColumns})`
+    return `(max-width: 720px) ${mobileWidth}, (max-width: 900px) ${tabletWidth}, ${desktopWidth}`
+  }
+
+  // Drift's saved sequence uses a full-width single zone and a half-width
+  // pair zone on desktop; pairs stack to full width on small screens.
+  return item.pairSlot
+    ? '(max-width: 720px) 100vw, 50vw'
+    : '(max-width: 720px) 100vw, 100vw'
 }
 
 /**
@@ -188,9 +232,9 @@ function Lightbox({
           alt={item.alt}
           className="gallery-lightbox__image"
           height={item.height}
-          priority
+          loading="lazy"
+          sizes="84vw"
           src={item.url}
-          unoptimized
           width={item.width}
         />
       </button>
@@ -214,17 +258,21 @@ function Lightbox({
 
 export default function ProjectGallery({
   columns = 4,
+  eagerFirstImage = false,
   editorActive = false,
   editorSelectedId = null,
   gap = 48,
   initialMode = 'drift',
   items,
+  layoutLabel = 'Project gallery layout',
   maxWidth = 100,
   orderItemHeight = 220,
   renderPlacementChrome,
   renderSeparator,
+  showCaptions = false,
 }: {
   columns?: number
+  eagerFirstImage?: boolean
   /** When the admin visual editor drives this gallery, suppress every
    * visitor interaction: lightbox, collection adds, and the mode switcher.
    * Selection, drag, and resize belong to the editor bridge alone. */
@@ -233,15 +281,18 @@ export default function ProjectGallery({
   gap?: number
   initialMode?: LayoutMode
   items: ProjectGalleryItem[]
+  layoutLabel?: string
   maxWidth?: number
   orderItemHeight?: number
   renderPlacementChrome?: (item: ProjectGalleryItem) => ReactNode
   renderSeparator?: (afterRowIndex: number) => ReactNode
+  showCaptions?: boolean
 }) {
   const { addAsset, hasAsset, removeAsset } = useCollection()
   const [mode, setMode] = useState<LayoutMode>(initialMode)
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [lightboxClosing, setLightboxClosing] = useState(false)
+  const galleryRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef(new Map<string, HTMLElement>())
   const transitionRafRef = useRef<number | null>(null)
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -253,6 +304,14 @@ export default function ProjectGallery({
     1,
     Math.min(responsiveColumnCount, items.length || 1),
   )
+  const hasAuthoredDrift = items.some(
+    (item) =>
+      item.pairSlot != null ||
+      (item.scale != null && Math.abs(item.scale - 1) > 0.001),
+  )
+  const driftItems = editorActive || hasAuthoredDrift
+    ? items
+    : deriveDefaultDriftSequence(items)
 
   useEffect(() => {
     // Visitors get their persisted layout preference; the editor always
@@ -271,6 +330,7 @@ export default function ProjectGallery({
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current)
       if (transitionCleanupRef.current) clearTimeout(transitionCleanupRef.current)
       if (lightboxCloseTimerRef.current) clearTimeout(lightboxCloseTimerRef.current)
+      galleryRef.current?.classList.remove('is-layout-transitioning')
     },
     [],
   )
@@ -318,7 +378,7 @@ export default function ProjectGallery({
     ).matches
     const layoutDuration = reducedMotion
       ? 0
-      : readMotionDuration('--motion-layout-duration', 3000)
+      : readMotionDuration('--motion-layout-duration', 900)
     if (reducedMotion) {
       setMode(nextMode)
       return
@@ -350,15 +410,15 @@ export default function ProjectGallery({
         element,
         first: {
           item: {
-            left: itemRect.left + window.scrollX,
-            top: itemRect.top + window.scrollY,
+            left: itemRect.left,
+            top: itemRect.top,
             width: itemRect.width,
             height: itemRect.height,
           },
           media: mediaRect
             ? {
-                left: mediaRect.left + window.scrollX,
-                top: mediaRect.top + window.scrollY,
+                left: mediaRect.left,
+                top: mediaRect.top,
                 width: mediaRect.width,
                 height: mediaRect.height,
               }
@@ -366,8 +426,20 @@ export default function ProjectGallery({
         },
       }]
     })
+    const anchorEntry = shouldAnchorLayoutTransition(window.scrollY, window.innerHeight)
+      ? selectViewportAnchor(
+          entries,
+          (entry) => entry.first.media ?? entry.first.item,
+          window.innerHeight,
+        )
+      : null
+    const anchorViewportTop = anchorEntry
+      ? (anchorEntry.first.media ?? anchorEntry.first.item).top
+      : null
 
     flushSync(() => setMode(nextMode))
+    const gallery = galleryRef.current
+    gallery?.classList.add('is-layout-transitioning')
 
     // Columns introduces a lane wrapper around each figure. React therefore
     // may replace the figure node even though its key is stable. Rebind the
@@ -380,8 +452,23 @@ export default function ProjectGallery({
       element.style.transition = 'none'
       element.style.transform = 'none'
       element.style.transformOrigin = '0 0'
+      element.style.willChange = ''
     }
     void document.querySelector<HTMLElement>('.project-gallery')?.offsetWidth
+
+    if (anchorEntry && anchorViewportTop !== null) {
+      const anchorElement = itemRefs.current.get(anchorEntry.key) ?? anchorEntry.element
+      const anchorMedia = anchorElement.querySelector<HTMLElement>('.project-gallery__media')
+      const anchorRect = (anchorMedia ?? anchorElement).getBoundingClientRect()
+      const nextScrollY = calculateAnchoredScroll({
+        anchorViewportTop,
+        scrollHeight: document.documentElement.scrollHeight,
+        targetDocumentTop: anchorRect.top + window.scrollY,
+        viewportHeight: window.innerHeight,
+      })
+      window.scrollTo({ behavior: 'auto', left: window.scrollX, top: nextScrollY })
+      void document.documentElement.offsetWidth
+    }
 
     const flipStates = new Map<HTMLElement, ProjectFlipState>()
 
@@ -395,6 +482,10 @@ export default function ProjectGallery({
       const currentMedia = lastMedia && lastMedia.width && lastMedia.height
         ? lastMedia
         : last
+      if (
+        !isNearViewport(firstMedia, window.innerHeight) &&
+        !isNearViewport(currentMedia, window.innerHeight)
+      ) continue
       const originX = currentMedia.left - last.left
       const originY = currentMedia.top - last.top
       const dx = firstMedia.left - currentMedia.left
@@ -427,8 +518,8 @@ export default function ProjectGallery({
       const actual = media?.getBoundingClientRect() ?? element.getBoundingClientRect()
       if (!actual.width || !actual.height) continue
 
-      const correctionX = state.media.left - window.scrollX - actual.left
-      const correctionY = state.media.top - window.scrollY - actual.top
+      const correctionX = state.media.left - actual.left
+      const correctionY = state.media.top - actual.top
       const correctionScale = Math.min(
         state.media.width / actual.width,
         state.media.height / actual.height,
@@ -450,19 +541,21 @@ export default function ProjectGallery({
         transitionRafRef.current = null
         transitionTimerRef.current = setTimeout(() => {
           transitionTimerRef.current = null
-          for (const { element } of entries) {
+          const animatedElements = Array.from(flipStates.keys())
+          for (const element of animatedElements) {
             element.style.transition =
               `transform ${layoutDuration}ms cubic-bezier(0.25, 0.1, 0.25, 1)`
             element.style.transform = 'translate3d(0, 0, 0) scale(1)'
           }
           transitionCleanupRef.current = setTimeout(() => {
             transitionCleanupRef.current = null
-            for (const { element } of entries) {
+            for (const element of animatedElements) {
               element.style.transition = ''
               element.style.transform = ''
               element.style.transformOrigin = ''
               element.style.willChange = ''
             }
+            gallery?.classList.remove('is-layout-transitioning')
           }, layoutDuration > 0 ? layoutDuration + 100 : 0)
         }, layoutDuration > 0 ? 48 : 0)
       })
@@ -489,13 +582,22 @@ export default function ProjectGallery({
   } as CSSProperties
 
   const renderFigure = (item: ProjectGalleryItem, index: number) => {
-    const style = (mode === 'drift'
-      ? ({ '--seq-scale': clampScale(item.scale ?? 1) } as CSSProperties)
-      : mode === 'order'
-        ? ({
-            '--gallery-item-aspect': `${Math.max(item.width, 1)} / ${Math.max(item.height, 1)}`,
-          } as CSSProperties)
-        : {}) as CSSProperties
+    const imageSizes = getProjectImageSizes(
+      mode,
+      activeColumnCount,
+      item,
+      gap,
+      orderItemHeight,
+    )
+    const style = {
+      '--gallery-item-aspect': Math.max(item.width, 1) / Math.max(item.height, 1),
+      ...(mode === 'drift'
+        ? {
+            '--gallery-item-y': `${item.verticalOffset ?? 0}px`,
+            '--seq-scale': clampScale(item.scale ?? 1),
+          }
+        : {}),
+    } as CSSProperties
 
     const selectedInEditor = editorActive && editorSelectedId === String(item.id)
 
@@ -519,10 +621,11 @@ export default function ProjectGallery({
             <Image
               alt={item.alt}
               draggable={false}
+              fetchPriority={eagerFirstImage && index === 0 ? 'high' : 'auto'}
               height={item.height}
-              sizes="(max-width: 720px) 100vw, 65vw"
+              loading={eagerFirstImage && index === 0 ? 'eager' : 'lazy'}
+              sizes={imageSizes}
               src={item.url}
-              unoptimized
               width={item.width}
             />
           ) : (
@@ -535,11 +638,11 @@ export default function ProjectGallery({
             >
               <Image
                 alt={item.alt}
+                fetchPriority={eagerFirstImage && index === 0 ? 'high' : 'auto'}
                 height={item.height}
-                priority={index < 2}
-                sizes="(max-width: 720px) 100vw, 65vw"
+                loading={eagerFirstImage && index === 0 ? 'eager' : 'lazy'}
+                sizes={imageSizes}
                 src={item.url}
-                unoptimized
                 width={item.width}
               />
             </button>
@@ -570,20 +673,28 @@ export default function ProjectGallery({
             </button>
           ) : null}
         </div>
+        {showCaptions && item.caption ? (
+          <figcaption className="project-gallery__caption">{item.caption}</figcaption>
+        ) : null}
         {editorActive ? renderPlacementChrome?.(item) ?? null : null}
       </figure>
     )
   }
   const renderedItems = items.map(renderFigure)
-  const balancedColumns = splitIntoBalancedColumns(renderedItems, activeColumnCount)
+  const balancedColumns = splitIntoBalancedColumns(
+    renderedItems.map((node, index) => ({ item: items[index], node })),
+    activeColumnCount,
+    ({ item }) => Math.max(1, item.height) / Math.max(1, item.width),
+  ).map((column) => column.map(({ node }) => node))
 
   return (
     <div
-      className={`project-gallery-shell${activeIndex !== null && !lightboxClosing ? ' is-lightbox-open' : ''}`}
+      className={`project-gallery-shell${activeIndex !== null ? ' is-lightbox-open' : ''}`}
     >
       <div
         className={`project-gallery project-gallery--${mode}${mode === 'drift' ? ' is-sequence' : ''}`}
         data-layout={mode}
+        ref={galleryRef}
         style={galleryStyle}
       >
         {mode === 'columns' ? (
@@ -594,7 +705,7 @@ export default function ProjectGallery({
           ))
         ) : mode === 'drift' ? (
           <SequenceGrid
-            items={items}
+            items={driftItems}
             renderSeparator={editorActive ? renderSeparator : undefined}
             renderItem={renderFigure}
           />
@@ -605,7 +716,7 @@ export default function ProjectGallery({
 
       {!editorActive ? (
       <div className="layout-control">
-        <div aria-label="Project gallery layout" className="layout-toggle-group" role="group">
+        <div aria-label={layoutLabel} className="layout-toggle-group" role="group">
           {LAYOUT_MODES.map((layoutMode) => (
             <button
               aria-label={`${layoutModeLabel(layoutMode)} layout`}

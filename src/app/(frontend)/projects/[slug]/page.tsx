@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { ProjectPageRenderer, type ProjectVideo } from '@/components/project-page-renderer'
 import type { ProjectGalleryItem } from '@/components/project-gallery'
 import { getMediaDimensions, getMediaUrl } from '@/lib/media'
-import { absoluteSiteUrl, getSiteUrl } from '@/lib/metadata'
+import { absoluteSiteUrl, getSiteSettings, getSiteUrl } from '@/lib/metadata'
 import { getPayloadClient } from '@/lib/payload'
 import { getProjectPrimaryMedia } from '@/lib/project-media'
 import { amplifyForDevelopment, developmentRenderId } from '@/lib/development-preview'
@@ -16,19 +17,61 @@ type ProjectPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
-  const { slug } = await params
+// Keep the public project payload focused on fields rendered by the gallery,
+// video embeds, and page metadata. In particular, omit migration/admin fields
+// and unrelated relationships (categories, related projects, poster uploads).
+const PROJECT_PAGE_SELECT = {
+  title: true,
+  slug: true,
+  shortDescription: true,
+  coverImage: true,
+  gallery: {
+    image: true,
+    pairSlot: true,
+    scale: true,
+    altOverride: true,
+    captionOverride: true,
+    id: true,
+  },
+  videos: {
+    provider: true,
+    embedUrl: true,
+    videoId: true,
+    title: true,
+    aspectRatio: true,
+    captionOrCredit: true,
+    id: true,
+  },
+  seo: {
+    title: true,
+    description: true,
+    socialImage: true,
+  },
+} as const
+
+const getPublishedProject = cache(async (slug: string) => {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'projects',
     depth: 1,
     limit: 1,
+    select: PROJECT_PAGE_SELECT,
     where: {
       slug: { equals: slug },
       status: { equals: 'published' },
     },
   })
-  const project = result.docs[0]
+  return result.docs[0] ?? null
+})
+
+export async function generateMetadata({ params, searchParams }: ProjectPageProps): Promise<Metadata> {
+  const previewParams = await searchParams
+  // Preview metadata must not turn into a cached public lookup. The iframe is
+  // populated through the authenticated live-preview bridge after load.
+  if (previewParams.visualPreview === '1') return { title: 'Project preview' }
+
+  const { slug } = await params
+  const project = await getPublishedProject(slug)
   if (!project) return {}
 
   const primary = getProjectPrimaryMedia(project)
@@ -87,24 +130,10 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
     return <ProjectPageRenderer editorMode initialItems={[]} previewMode project={null} />
   }
 
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'projects',
-    depth: 1,
-    limit: 1,
-    where: {
-      slug: { equals: slug },
-      status: { equals: 'published' as const },
-    },
-  })
-
-  const project = result.docs[0]
+  const project = await getPublishedProject(slug)
   if (!project) notFound()
 
-  const settings = await payload.findGlobal({
-    slug: 'site-settings',
-    depth: 0,
-  })
+  const settings = await getSiteSettings()
   const sourceItems: ProjectGalleryItem[] =
     project.gallery?.flatMap((item, index) => {
       const media = item.image

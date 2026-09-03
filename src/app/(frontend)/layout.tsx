@@ -142,6 +142,15 @@ export default async function RootLayout({
 
   return (
     <html lang="en" style={motionStyle}>
+      <head>
+        <link
+          as="font"
+          crossOrigin="anonymous"
+          href="/fonts/cormorant/cormorant-latin.woff2"
+          rel="preload"
+          type="font/woff2"
+        />
+      </head>
       <body>
         <CollectionProvider>
           <SiteChrome

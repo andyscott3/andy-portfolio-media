@@ -363,9 +363,9 @@ const motionField: Field = {
       name: 'layoutDuration',
       type: 'number',
       label: 'Display-mode movement (ms)',
-      defaultValue: 3000,
+      defaultValue: 900,
       min: 0,
-      max: 10000,
+      max: 900,
       admin: {
         description:
           'How long images move between Drift, Columns, and Row. Set 0 for an instant switch.',

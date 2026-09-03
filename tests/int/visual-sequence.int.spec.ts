@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   breakPair,
   createPair,
+  deriveDefaultDriftSequence,
   deriveRows,
   insertPlacement,
   normalizeSequence,
@@ -33,7 +34,28 @@ describe('deriveRows', () => {
   it('treats orphan marks as singles', () => {
     const rows = deriveRows([item('1', { pairSlot: 'right' }), item('2', { pairSlot: 'left' })])
     expect(rows.every((row) => row.type === 'single')).toBe(true)
-  })})
+})})
+
+describe('deriveDefaultDriftSequence', () => {
+  it('creates a stable single-and-pair rhythm without changing item order', () => {
+    const source = Array.from({ length: 9 }, (_, index) => item(String(index + 1)))
+    const sequence = deriveDefaultDriftSequence(source)
+    const rows = deriveRows(sequence)
+
+    expect(sequence.map((entry) => entry.id)).toEqual(source.map((entry) => entry.id))
+    expect(rows.map((row) => row.type)).toEqual(['single', 'pair', 'pair', 'pair', 'pair'])
+    expect(sequence[0].scale).toBeLessThan(1)
+    expect(sequence[1]).toMatchObject({ pairSlot: 'left' })
+    expect(sequence[2]).toMatchObject({ pairSlot: 'right' })
+    expect(sequence[1].scale).not.toBe(sequence[2].scale)
+  })
+
+  it('does not mutate the source placements', () => {
+    const source = [item('1'), item('2'), item('3')]
+    deriveDefaultDriftSequence(source)
+    expect(source).toEqual([item('1'), item('2'), item('3')])
+  })
+})
 
 describe('swapPlacements', () => {
   it('inherits destination slot role and scale (acceptance #5, #7)', () => {
